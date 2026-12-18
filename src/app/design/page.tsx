@@ -40,7 +40,7 @@ export default function DesignPage() {
         for reference. Neither is official brand identity yet.
       </p>
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        <Specimen name="A · Late Session (approved)" note="Warm near-black, bone text, brass accent. Instrument Serif + Inter Tight + JetBrains Mono." />
+        <Specimen name="A · Late Session (approved)" note="Warm near-black, bone text, brass accent. Archivo (heavy, expanded) + Inter Tight + JetBrains Mono." />
         <div className="theme-b rounded-lg">
           <Specimen name="B · Tape Label (alternative)" note="Bone paper, black ink, oxide red. Archivo Narrow + JetBrains Mono." />
         </div>

@@ -38,9 +38,9 @@ export function Cover({ beat, size = 64, showTitle = false }: { beat: Beat; size
       role="img"
       aria-label={`Temporary cover for ${beat.title}`}
       className="block shrink-0 rounded-md"
-      style={{ background: "#14120f" }}
+      style={{ background: "#0d0d0d" }}
     >
-      <rect x="0" y="0" width="100" height="100" fill="#14120f" />
+      <rect x="0" y="0" width="100" height="100" fill="#0d0d0d" />
       {lines.map((l, i) => (
         <line key={i} {...l} stroke={tone} strokeWidth={0.6} strokeLinecap="round" opacity={0.85} />
       ))}
@@ -50,7 +50,7 @@ export function Cover({ beat, size = 64, showTitle = false }: { beat: Beat; size
           <text x="6" y="10" fontSize="4" fill="#9c958a" fontFamily="var(--font-jetbrains-mono)" letterSpacing="0.4">
             JIGBA
           </text>
-          <text x="6" y="93" fontSize="7" fill="#ece6da" fontFamily="var(--font-instrument-serif)">
+          <text x="6" y="93" fontSize="7" fill="#ece6da" fontFamily="var(--font-archivo)" fontWeight={800} letterSpacing="-0.3">
             {beat.title}
           </text>
           <text x="94" y="10" fontSize="3.4" fill={tone} textAnchor="end" fontFamily="var(--font-jetbrains-mono)">

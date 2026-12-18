@@ -5,9 +5,9 @@
  * Not official brand identity: replace when logo, palette and type are final.
  */
 :root {
-  --bg: #0f0e0c;
-  --surface: #1a1815;
-  --line: #2e2b26;
+  --bg: #0a0a0a;
+  --surface: #151515;
+  --line: #2a2a2a;
   --text: #ece6da;
   --muted: #9c958a;
   --accent: #c9a45c;
@@ -34,7 +34,7 @@
   --color-foreground: var(--text);
   --font-sans: var(--font-inter-tight);
   --font-mono: var(--font-jetbrains-mono);
-  --font-display: var(--font-instrument-serif);
+  --font-display: var(--font-archivo);
 }
 
 body {
@@ -46,6 +46,15 @@ body {
 .theme-b {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Display type: heavy, slightly expanded grotesk with tight tracking (hip-hop poster feel). */
+.font-display {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
 }
 
 .theme-b .font-display {

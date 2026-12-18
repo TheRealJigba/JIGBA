@@ -2,7 +2,7 @@
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
-| 18/12/2026 | Dirección visual A "Late Session" (propuesta, no identidad oficial) | Aprobada |
+| 18/12/2026 | Dirección visual A "Late Session" (propuesta, no identidad oficial) | Aprobada; tipografía de títulos cambiada a Archivo pesada y expandida por pedido del productor |
 | 18/12/2026 | Stack: Next.js + TypeScript en Vercel, Supabase (Postgres, Auth), Cloudflare R2 para audio | Aprobada |
 | 18/12/2026 | Lanzamiento con consulta + pago manual; checkout online se decide en Fase 4 con contador | Aprobada |
 | 18/12/2026 | Precio "From USD X" configurable por beat, con opción "Inquire" | Aprobada |

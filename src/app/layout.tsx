@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SampleBanner } from "@/components/SampleBanner";
 import "./globals.css";
 
-const display = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400" });
+const display = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 const sans = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
