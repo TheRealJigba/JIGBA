@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { SAMPLE_BEATS } from "@/lib/sample-catalog";
+import { BEATS } from "@/lib/catalog";
 import { BeatCard } from "@/components/BeatCard";
 
 export default function Home() {
-  const latest = SAMPLE_BEATS.filter((b) => b.status === "available").slice(0, 3);
+  const latest = BEATS.filter((b) => b.status === "available").slice(0, 3);
   return (
     <>
       <section className="grain border-b border-[var(--line)]">

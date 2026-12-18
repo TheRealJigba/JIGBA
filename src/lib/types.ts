@@ -8,6 +8,8 @@ export interface Beat {
   /** Only shown when confirmed. Undefined means "not confirmed". */
   bpm?: number;
   musicalKey?: string;
+  /** True when BPM/key were detected automatically and not yet confirmed by the producer. */
+  metadataEstimated?: boolean;
   tags: string[];
   description?: string;
   status: BeatStatus;

@@ -12,7 +12,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["lati
 
 export const metadata: Metadata = {
   title: { default: "JIGBA — Exclusive hip-hop productions", template: "%s · JIGBA" },
-  description: "Exclusive hip-hop productions by JIGBA. Phase 0 prototype with sample data.",
+  description: "Exclusive hip-hop productions by JIGBA..",
   robots: { index: false, follow: false },
 };
 

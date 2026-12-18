@@ -7,6 +7,7 @@ import { formatTime } from "@/lib/format";
 import { PlayButton } from "./player/PlayButton";
 import { usePlayer } from "./player/PlayerProvider";
 import { Waveform } from "./player/Waveform";
+import { Cover } from "./Cover";
 
 export function BeatCard({ beat }: { beat: Beat }) {
   const p = usePlayer();
@@ -17,7 +18,12 @@ export function BeatCard({ beat }: { beat: Beat }) {
   return (
     <article className="group flex flex-col gap-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--muted)]">
       <div className="flex items-start gap-3">
-        <PlayButton beat={beat} />
+        <div className="relative">
+          <Cover beat={beat} size={56} />
+          <div className="absolute inset-0 grid place-items-center">
+            <PlayButton beat={beat} size={36} />
+          </div>
+        </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-medium">
             <Link href={`/beats/${beat.slug}`} className="hover:underline">

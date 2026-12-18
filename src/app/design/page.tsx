@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo_Narrow } from "next/font/google";
-import { SAMPLE_BEATS } from "@/lib/sample-catalog";
+import { BEATS } from "@/lib/catalog";
 import { BeatCard } from "@/components/BeatCard";
 
 const archivo = Archivo_Narrow({ variable: "--font-archivo-narrow", subsets: ["latin"], weight: ["400", "700"] });
@@ -8,7 +8,7 @@ const archivo = Archivo_Narrow({ variable: "--font-archivo-narrow", subsets: ["l
 export const metadata: Metadata = { title: "Design preview" };
 
 function Specimen({ name, note }: { name: string; note: string }) {
-  const beats = SAMPLE_BEATS.slice(0, 2);
+  const beats = BEATS.slice(0, 2);
   return (
     <div className="flex flex-col gap-6 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-6 text-[var(--text)]">
       <div>

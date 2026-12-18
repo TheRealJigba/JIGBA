@@ -6,7 +6,7 @@
 | 18/12/2026 | Stack: Next.js + TypeScript en Vercel, Supabase (Postgres, Auth), Cloudflare R2 para audio | Aprobada |
 | 18/12/2026 | Lanzamiento con consulta + pago manual; checkout online se decide en Fase 4 con contador | Aprobada |
 | 18/12/2026 | Precio "From USD X" configurable por beat, con opción "Inquire" | Aprobada |
-| 18/12/2026 | Previews completos, voice tag cada 20–30 s, MP3 128 kbps | Aprobada |
+| 18/12/2026 | Previews completos, MP3 128 kbps. Voice tag: **sin tag por ahora** (cambio pedido por el productor el mismo día) | Aprobada |
 | 18/12/2026 | Studio usable sin cuenta (guardado local); cuenta para sincronizar | Aprobada |
 | 18/12/2026 | Tope de costo recurrente: USD 50/mes | Aprobada |
 | 18/12/2026 | Web pública en inglés; trabajo interno en español | Del brief |
@@ -16,3 +16,13 @@
 - Next.js 16.5 con Cache Components activado (valor por defecto del scaffold).
 - Audio de muestra sintetizado con un script (no incluido en el repo); BPM real del archivo de muestra, sin key.
 - Sitio con `robots: noindex` mientras sea prototipo.
+
+## Catálogo inicial (18/12/2026)
+
+- 12 beats cargados como datos estáticos en `src/lib/catalog.ts` hasta que exista el admin (Fase 1).
+- Masters WAV: solo en los archivos privados del proyecto; nunca en el repo ni públicos (`*.wav` en `.gitignore`).
+- BPM y key detectados automáticamente con librosa a pedido del productor; pendientes de confirmación. Key solo donde la detección superó claramente a la segunda opción.
+- Línea (Luxury / Soulful) propuesta a partir de los nombres; pendiente de confirmación.
+- Todos los beats "available": ninguno tiene venta confirmada en el brief.
+- Portadas temporales generadas del waveform de cada beat (`src/components/Cover.tsx`).
+- Derechos (declaración del productor): todo aclarado; librerías propias y sonidos de Suno con licencia comercial paga.

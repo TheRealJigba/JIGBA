@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SAMPLE_BEATS } from "@/lib/sample-catalog";
+import { BEATS } from "@/lib/catalog";
 import type { BeatLine } from "@/lib/types";
 import { Catalog } from "@/components/Catalog";
 
@@ -11,7 +11,7 @@ const LINES: BeatLine[] = ["luxury-west-coast", "soulful-drumless"];
 async function CatalogWithParams({ searchParams }: { searchParams: PageProps<"/beats">["searchParams"] }) {
   const { style } = await searchParams;
   const initialLine = LINES.find((l) => l === style);
-  return <Catalog key={initialLine ?? "all"} beats={SAMPLE_BEATS} initialLine={initialLine} />;
+  return <Catalog key={initialLine ?? "all"} beats={BEATS} initialLine={initialLine} />;
 }
 
 export default function BeatsPage({ searchParams }: PageProps<"/beats">) {

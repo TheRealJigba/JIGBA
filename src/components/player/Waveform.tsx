@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const cache = new Map<string, Promise<number[]>>();
-function loadPeaks(url: string): Promise<number[]> {
+export function loadPeaks(url: string): Promise<number[]> {
   let p = cache.get(url);
   if (!p) {
     p = fetch(url)

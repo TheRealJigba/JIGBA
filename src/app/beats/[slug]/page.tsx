@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SAMPLE_BEATS, getBeat, similarBeats } from "@/lib/sample-catalog";
+import { BEATS, getBeat, similarBeats } from "@/lib/catalog";
 import { LINE_LABEL } from "@/lib/types";
 import { formatTime } from "@/lib/format";
 import { BeatDetailPlayer } from "./BeatDetailPlayer";
 import { BeatCard } from "@/components/BeatCard";
+import { Cover } from "@/components/Cover";
 
 export function generateStaticParams() {
-  return SAMPLE_BEATS.map((b) => ({ slug: b.slug }));
+  return BEATS.map((b) => ({ slug: b.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/beats/[slug]">): Promise<Metadata> {
@@ -51,6 +52,7 @@ export default async function BeatPage({ params }: PageProps<"/beats/[slug]">) {
           )}
         </div>
         <aside className="flex flex-col gap-6 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-6">
+          <Cover beat={beat} size={272} showTitle />
           <dl className="grid grid-cols-2 gap-4">
             {facts
               .filter(([, v]) => v)
