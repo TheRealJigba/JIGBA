@@ -1,5 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { getBeats } from "@/lib/catalog";
+import { notifyConfigured, notifyInquiry } from "@/lib/notify";
 import { publicClient } from "@/lib/supabase/public";
 
 export interface InquiryState {
@@ -34,5 +38,22 @@ export async function submitInquiry(_prev: InquiryState, form: FormData): Promis
       collection_id: UUID.test(collectionId) ? collectionId : null,
     });
   if (error) return { ok: false, error: "Could not send right now. Try again in a minute." };
+
+  if (notifyConfigured()) {
+    const h = await headers();
+    const siteUrl = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+    after(async () => {
+      // Unlisted beats only appear in private selections, so fall back to "a beat" for those titles.
+      const titles = new Map((await getBeats()).map((b) => [b.id, b.title]));
+      await notifyInquiry({
+        artistName,
+        contact,
+        message,
+        beatTitles: beatIds.map((id) => titles.get(id) ?? "a beat from a selection"),
+        fromSelection: UUID.test(collectionId),
+        siteUrl,
+      });
+    });
+  }
   return { ok: true };
 }

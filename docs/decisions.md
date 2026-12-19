@@ -43,3 +43,9 @@
 - El beat se crea como borrador y solo toma el estado elegido cuando todos los archivos subieron, así una subida a medias nunca queda pública.
 - Cada beat en `/admin/beats` tiene una sección Files: agregar o reemplazar master/stems/MIDI/preview, descargar privados con un link firmado de 5 minutos, borrar.
 - Límite actual: 50 MB por archivo (plan gratis de Supabase).
+
+## Aviso por email de consultas (19/12/2026)
+
+- Al guardarse una consulta, el servidor manda un mail con Resend (después de responder al visitante, sin demorarlo). Si falla, la consulta igual queda en `/admin`.
+- Se activa con variables de entorno en Vercel: `RESEND_API_KEY`, `INQUIRY_NOTIFY_TO` y opcional `INQUIRY_NOTIFY_FROM`. Sin ellas no se manda nada.
+- Mientras no haya dominio propio verificado, el remitente es `onboarding@resend.dev` y solo puede enviar al email de la cuenta de Resend.
