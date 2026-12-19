@@ -35,3 +35,11 @@
 - Consultas ("Lock it in") se guardan en `inquiries`; solo el admin puede leerlas. Aviso por email: pendiente (Resend).
 - Colecciones privadas: link `/s/<token>` de 24 caracteres; solo muestran beats publicados.
 - Para compilar en un entorno con proxy: `NODE_USE_ENV_PROXY=1`.
+
+## Subida de beats desde el admin (19/12/2026)
+
+- `/admin/beats/new`: título, línea, BPM/key, tags y archivos. El MP3 de preview (128 kbps, sin tag) y la forma de onda se generan en el navegador a partir del WAV; también se puede subir un MP3 propio.
+- Los archivos van directo del navegador a Supabase Storage con la sesión admin (las políticas de storage solo dejan escribir a admins). WAV, stems y MIDI van a `private-masters`; preview y waveform a `public-media`.
+- El beat se crea como borrador y solo toma el estado elegido cuando todos los archivos subieron, así una subida a medias nunca queda pública.
+- Cada beat en `/admin/beats` tiene una sección Files: agregar o reemplazar master/stems/MIDI/preview, descargar privados con un link firmado de 5 minutos, borrar.
+- Límite actual: 50 MB por archivo (plan gratis de Supabase).

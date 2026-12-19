@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateBeat, type ActionState } from "../actions";
+import { BeatFiles } from "./BeatFiles";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function BeatEditor({ beat }: { beat: Record<string, any> }) {
@@ -56,6 +57,7 @@ export function BeatEditor({ beat }: { beat: Record<string, any> }) {
           {state.message && <span className="text-sm text-[var(--muted)]">{state.message}</span>}
         </div>
       </form>
+      <BeatFiles beatId={beat.id} assets={beat.beat_assets ?? []} />
     </details>
   );
 }
