@@ -14,6 +14,11 @@ export function SiteHeader() {
             </Link>
           </li>
           <li>
+            <Link href="/studio" className="hover:text-[var(--accent)]">
+              Studio
+            </Link>
+          </li>
+          <li>
             <Link href="/design" className="hover:text-[var(--accent)]">
               Design preview
             </Link>

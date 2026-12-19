@@ -49,3 +49,12 @@
 - Al guardarse una consulta, el servidor manda un mail con Resend (después de responder al visitante, sin demorarlo). Si falla, la consulta igual queda en `/admin`.
 - Se activa con variables de entorno en Vercel: `RESEND_API_KEY`, `INQUIRY_NOTIFY_TO` y opcional `INQUIRY_NOTIFY_FROM`. Sin ellas no se manda nada.
 - Mientras no haya dominio propio verificado, el remitente es `onboarding@resend.dev` y solo puede enviar al email de la cuenta de Resend.
+
+## Fase 2: Creative Studio (19/12/2026)
+
+- `/studio` lista los proyectos; `/studio/<id>` es el workspace. Se entra desde "Open in Studio" en cada ficha de beat. Sin cuenta.
+- Todo queda en el navegador (IndexedDB): proyecto, letras (autosave) y tomas. Las tomas se escriben en bloques de ~1 s mientras se graba, así un corte no pierde lo grabado.
+- La grabación usa un AudioWorklet que solo recibe el micrófono; el beat va por otra salida y nunca entra en la toma. Procesamiento del navegador apagado por defecto; cancelación de eco opcional para quien no tiene auriculares.
+- Sincronía: se compensa la latencia que informa el navegador (salida + entrada) y cada toma tiene un ajuste fino de ±10 ms.
+- Descargas: cada toma como WAV 24-bit, solo voz, alineada a 0:00 del beat para soltarla en un DAW; y una demo MP3 (preview + tomas activas).
+- Si el beat se vende, el proyecto se conserva y muestra el aviso. Pendiente (Fase 3): sincronizar con cuenta para abrir el proyecto en otro dispositivo.
