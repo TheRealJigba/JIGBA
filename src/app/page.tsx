@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { BEATS } from "@/lib/catalog";
+import { getBeats } from "@/lib/catalog";
 import { BeatCard } from "@/components/BeatCard";
 
-export default function Home() {
-  const latest = BEATS.filter((b) => b.status === "available").slice(0, 3);
+export default async function Home() {
+  const latest = (await getBeats()).filter((b) => b.status === "available").slice(0, 3);
   return (
     <>
       <section className="grain border-b border-[var(--line)]">

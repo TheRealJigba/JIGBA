@@ -1,29 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BEATS, getBeat, similarBeats } from "@/lib/catalog";
+import { getBeats, similarBeats } from "@/lib/catalog";
+import { InquiryForm } from "@/components/InquiryForm";
 import { LINE_LABEL } from "@/lib/types";
 import { formatTime } from "@/lib/format";
 import { BeatDetailPlayer } from "./BeatDetailPlayer";
 import { BeatCard } from "@/components/BeatCard";
 import { Cover } from "@/components/Cover";
 
-export function generateStaticParams() {
-  return BEATS.map((b) => ({ slug: b.slug }));
+export async function generateStaticParams() {
+  return (await getBeats()).map((b) => ({ slug: b.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/beats/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const beat = getBeat(slug);
+  const beat = (await getBeats()).find((b) => b.slug === slug);
   return { title: beat?.title ?? "Beat not found" };
 }
 
 export default async function BeatPage({ params }: PageProps<"/beats/[slug]">) {
   const { slug } = await params;
-  const beat = getBeat(slug);
+  const all = await getBeats();
+  const beat = all.find((b) => b.slug === slug);
   if (!beat || beat.status === "unlisted") notFound();
   const sold = beat.status === "sold";
-  const similar = similarBeats(beat);
+  const similar = similarBeats(all, beat);
 
   const facts: [string, string | undefined][] = [
     ["Style", LINE_LABEL[beat.line]],
@@ -67,9 +69,12 @@ export default async function BeatPage({ params }: PageProps<"/beats/[slug]">) {
             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">Status</p>
             <p className="mt-1">{sold ? "This one's been locked in by another artist." : "Available as an exclusive."}</p>
           </div>
-          <p className="text-sm text-[var(--muted)]">
-            Exclusive inquiries open in Phase 1. Terms and deliverables will be shown here per beat.
-          </p>
+          {beat.priceDisplay === "from" && beat.priceUsd ? (
+            <p className="font-mono text-sm">From ${beat.priceUsd.toFixed(0)}</p>
+          ) : beat.priceDisplay === "fixed" && beat.priceUsd ? (
+            <p className="font-mono text-sm">${beat.priceUsd.toFixed(0)}</p>
+          ) : null}
+          {sold ? null : beat.id ? <InquiryForm beatIds={[beat.id]} label="Lock it in" /> : null}
         </aside>
       </div>
 

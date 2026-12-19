@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Archivo_Narrow } from "next/font/google";
-import { BEATS } from "@/lib/catalog";
+import type { Beat } from "@/lib/types";
+import { getBeats } from "@/lib/catalog";
 import { BeatCard } from "@/components/BeatCard";
 
 const archivo = Archivo_Narrow({ variable: "--font-archivo-narrow", subsets: ["latin"], weight: ["400", "700"] });
 
 export const metadata: Metadata = { title: "Design preview" };
 
-function Specimen({ name, note }: { name: string; note: string }) {
-  const beats = BEATS.slice(0, 2);
+function Specimen({ name, note, beats }: { name: string; note: string; beats: Beat[] }) {
   return (
     <div className="flex flex-col gap-6 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-6 text-[var(--text)]">
       <div>
@@ -31,7 +31,8 @@ function Specimen({ name, note }: { name: string; note: string }) {
   );
 }
 
-export default function DesignPage() {
+export default async function DesignPage() {
+  const beats = (await getBeats()).slice(0, 2);
   return (
     <div className={`${archivo.variable} mx-auto max-w-6xl px-4 py-12`}>
       <h1 className="font-display text-5xl">Design preview</h1>
@@ -40,9 +41,9 @@ export default function DesignPage() {
         for reference. Neither is official brand identity yet.
       </p>
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        <Specimen name="A · Late Session (approved)" note="Warm near-black, bone text, brass accent. Archivo (heavy, expanded) + Inter Tight + JetBrains Mono." />
+        <Specimen name="A · Late Session (approved)" beats={beats} note="Warm near-black, bone text, brass accent. Archivo (heavy, expanded) + Inter Tight + JetBrains Mono." />
         <div className="theme-b rounded-lg">
-          <Specimen name="B · Tape Label (alternative)" note="Bone paper, black ink, oxide red. Archivo Narrow + JetBrains Mono." />
+          <Specimen name="B · Tape Label (alternative)" beats={beats} note="Bone paper, black ink, oxide red. Archivo Narrow + JetBrains Mono." />
         </div>
       </div>
     </div>

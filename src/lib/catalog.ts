@@ -1,53 +1,79 @@
-import type { Beat, BeatLine } from "./types";
+import { cacheLife, cacheTag } from "next/cache";
+import { publicClient } from "./supabase/public";
+import { SUPABASE_URL } from "./supabase/config";
+import type { Beat, BeatLine, BeatStatus } from "./types";
 
-/**
- * JIGBA catalog — first 12 beats (18/12/2026).
- * - Previews: 128 kbps MP3 encoded from the producer's WAVs, untagged (producer's decision).
- *   Masters (WAV) are NOT in this repo and never served publicly.
- * - BPM and key: detected automatically (librosa), not confirmed by the producer.
- *   Keys are only filled where the detection was clearly ahead of the runner-up.
- * - Line: proposed from the beat names, pending the producer's confirmation.
- * Replaced by the database + admin in Phase 1.
- */
-type Row = [slug: string, title: string, line: BeatLine, bpm: number, key: string | undefined, durationSec: number];
+export const BEATS_TAG = "beats";
 
-const L: BeatLine = "luxury-west-coast";
-const S: BeatLine = "soulful-drumless";
-
-const ROWS: Row[] = [
-  ["hypnotic-luxury", "Hypnotic Luxury", L, 73, undefined, 158.0],
-  ["guitar-rhythm", "Guitar Rhythm", L, 79, "F minor", 158.8],
-  ["coincidences", "COINCIDENCES", L, 76, undefined, 153.2],
-  ["cinematic-grandeur", "Cinematic Grandeur", S, 79, "B minor", 192.2],
-  ["dusty-rhodes-loop", "Dusty Rhodes Loop", S, 75, "C minor", 158.0],
-  ["dusty-soul", "Dusty Soul", S, 79, "C major", 100.4],
-  ["dusty-soul-loop", "Dusty Soul Loop", S, 85, "A minor", 136.6],
-  ["dusty-soul-fragments", "Dusty Soul Fragments", S, 84, undefined, 142.0],
-  ["gritty-blues", "Gritty Blues", S, 81, "Eb minor", 203.5],
-  ["gritty-soul", "Gritty Soul", S, 75, undefined, 187.6],
-  ["gritty-underground", "Gritty Underground", S, 78, undefined, 163.0],
-  ["how-it-feel", "HOW IT FEEL", S, 79, "F# major", 91.4],
-];
-
-export const BEATS: Beat[] = ROWS.map(([slug, title, line, bpm, musicalKey, durationSec]) => ({
-  slug,
-  title,
-  line,
-  bpm,
-  musicalKey,
-  metadataEstimated: true,
-  tags: [],
-  status: "available",
-  previewUrl: `/audio/${slug}.mp3`,
-  peaksUrl: `/audio/${slug}.peaks.json`,
-  durationSec,
-  isSample: false,
-}));
-
-export function getBeat(slug: string): Beat | undefined {
-  return BEATS.find((b) => b.slug === slug);
+interface BeatRow {
+  id: string;
+  slug: string;
+  title: string;
+  line: BeatLine;
+  description: string | null;
+  bpm: number | null;
+  musical_key: string | null;
+  metadata_estimated: boolean;
+  tags: string[];
+  status: BeatStatus | "draft";
+  price_display: "inquire" | "from" | "fixed";
+  price_usd: number | null;
+  duration_sec: number | null;
+  beat_assets?: { kind: string; bucket: string; path: string }[];
 }
 
-export function similarBeats(beat: Beat, count = 3): Beat[] {
-  return BEATS.filter((b) => b.slug !== beat.slug && b.line === beat.line && b.status === "available").slice(0, count);
+const PUBLIC_COLUMNS =
+  "id, slug, title, line, description, bpm, musical_key, metadata_estimated, tags, status, price_display, price_usd, duration_sec, beat_assets(kind, bucket, path)";
+
+function publicUrl(path: string) {
+  return `${SUPABASE_URL}/storage/v1/object/public/public-media/${path}`;
+}
+
+export function rowToBeat(r: BeatRow): Beat {
+  const asset = (kind: string) => r.beat_assets?.find((a) => a.kind === kind && a.bucket === "public-media");
+  const preview = asset("preview");
+  const peaks = asset("peaks");
+  const artwork = asset("artwork");
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    line: r.line,
+    bpm: r.bpm ?? undefined,
+    musicalKey: r.musical_key ?? undefined,
+    metadataEstimated: r.metadata_estimated,
+    description: r.description ?? undefined,
+    tags: r.tags ?? [],
+    status: r.status === "sold" ? "sold" : r.status === "available" ? "available" : "unlisted",
+    priceDisplay: r.price_display,
+    priceUsd: r.price_usd ?? undefined,
+    // The first 12 previews ship with the site in /public/audio; new uploads live in Supabase Storage.
+    previewUrl: preview ? publicUrl(preview.path) : `/audio/${r.slug}.mp3`,
+    peaksUrl: peaks ? publicUrl(peaks.path) : `/audio/${r.slug}.peaks.json`,
+    artworkUrl: artwork ? publicUrl(artwork.path) : undefined,
+    durationSec: Number(r.duration_sec ?? 0),
+    isSample: false,
+  };
+}
+
+/** Listed beats (available + sold), cached until an admin edit invalidates the "beats" tag. */
+export async function getBeats(): Promise<Beat[]> {
+  "use cache";
+  cacheTag(BEATS_TAG);
+  cacheLife("hours");
+  const { data, error } = await publicClient()
+    .from("beats")
+    .select(PUBLIC_COLUMNS)
+    .in("status", ["available", "sold"])
+    .order("position", { ascending: true });
+  if (error) throw new Error(`Could not load the catalog: ${error.message}`);
+  return (data as BeatRow[]).map(rowToBeat);
+}
+
+export async function getBeat(slug: string): Promise<Beat | undefined> {
+  return (await getBeats()).find((b) => b.slug === slug);
+}
+
+export function similarBeats(all: Beat[], beat: Beat, count = 3): Beat[] {
+  return all.filter((b) => b.slug !== beat.slug && b.line === beat.line && b.status === "available").slice(0, count);
 }

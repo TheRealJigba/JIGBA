@@ -26,3 +26,12 @@
 - Todos los beats "available": ninguno tiene venta confirmada en el brief.
 - Portadas temporales generadas del waveform de cada beat (`src/components/Cover.tsx`).
 - Derechos (declaración del productor): todo aclarado; librerías propias y sonidos de Suno con licencia comercial paga.
+
+## Fase 1 — base de datos (19/12/2026)
+
+- Supabase, proyecto `jigba` (us-east-1), plan gratis. Esquema en `supabase/migrations/`.
+- Los WAV privados irán al bucket `private-masters` de Supabase Storage por ahora (R2 cuando el catálogo crezca).
+- Admin por magic link (sin contraseña). Un usuario solo es admin si está en la tabla `admins`.
+- Consultas ("Lock it in") se guardan en `inquiries`; solo el admin puede leerlas. Aviso por email: pendiente (Resend).
+- Colecciones privadas: link `/s/<token>` de 24 caracteres; solo muestran beats publicados.
+- Para compilar en un entorno con proxy: `NODE_USE_ENV_PROXY=1`.

@@ -2,6 +2,7 @@ export type BeatLine = "luxury-west-coast" | "soulful-drumless";
 export type BeatStatus = "available" | "sold" | "unlisted";
 
 export interface Beat {
+  id?: string;
   slug: string;
   title: string;
   line: BeatLine;
@@ -13,6 +14,9 @@ export interface Beat {
   tags: string[];
   description?: string;
   status: BeatStatus;
+  priceDisplay?: "inquire" | "from" | "fixed";
+  priceUsd?: number;
+  artworkUrl?: string;
   previewUrl: string;
   peaksUrl: string;
   durationSec: number;

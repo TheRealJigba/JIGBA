@@ -1,7 +1,7 @@
 -- JIGBA Phase 1 schema: catalog, private files, collections, inquiries, admin.
 -- Rules: masters never public; status "sold" only by an admin; inquiries never readable by the public.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------- Admins ----------
 create table public.admins (
@@ -89,7 +89,7 @@ create table public.collections (
   slug text unique,
   title text not null check (length(title) between 1 and 120),
   visibility text not null default 'private_link' check (visibility in ('public', 'private_link')),
-  share_token text unique default encode(gen_random_bytes(12), 'hex'),
+  share_token text unique default encode(extensions.gen_random_bytes(12), 'hex'),
   expires_at timestamptz,
   internal_note text, -- who it was made for; never shown publicly
   created_at timestamptz not null default now()
