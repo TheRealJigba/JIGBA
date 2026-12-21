@@ -24,7 +24,15 @@ export function ArtistLogin() {
   }
   return (
     <>
-      {params.get("error") === "link" && (
+      {params.get("error") === "browser" && (
+        <p className="mt-4 text-sm text-[var(--accent)]">
+          That link opened in a different browser than the one you used to ask
+          for it (the Gmail app does this). Ask for a new link here and open it
+          in this same browser.
+        </p>
+      )}
+      {(params.get("error") === "expired" ||
+        params.get("error") === "link") && (
         <p className="mt-4 text-sm text-[var(--accent)]">
           That link expired or was already used. Ask for a new one.
         </p>

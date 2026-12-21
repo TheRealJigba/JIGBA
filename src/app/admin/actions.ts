@@ -17,20 +17,41 @@ async function requireAdmin() {
   return ctx.supabase;
 }
 
-export async function sendMagicLink(_prev: ActionState, form: FormData): Promise<ActionState> {
+export async function sendMagicLink(
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
   const email = String(form.get("email") ?? "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "Enter a valid email." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { ok: false, message: "Enter a valid email." };
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const nextRaw = String(form.get("next") ?? "/admin");
-  const next = /^\/(admin|account|studio)(\/[\w\-/]*)?$/.test(nextRaw) ? nextRaw : "/admin";
+  const next = /^\/(admin|account|studio)(\/[\w\-/]*)?$/.test(nextRaw)
+    ? nextRaw
+    : "/admin";
   const supabase = await serverClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
   });
-  if (error) return { ok: false, message: "Could not send the link. Try again in a few minutes." };
-  return { ok: true, message: "Check your email for the sign-in link." };
+  if (error) {
+    const limited =
+      error.code === "over_email_send_rate_limit" || error.status === 429;
+    return {
+      ok: false,
+      message: limited
+        ? "Too many sign-in emails were sent in the last hour. Try again later, or use the last link you received."
+        : "Could not send the link. Try again in a few minutes.",
+    };
+  }
+  return {
+    ok: true,
+    message:
+      "Check your email for the sign-in link. Open it on this same device.",
+  };
 }
 
 export async function signOut() {
@@ -43,7 +64,10 @@ const LINES = ["luxury-west-coast", "soulful-drumless"];
 const STATUSES = ["draft", "available", "sold", "unlisted"];
 const PRICE = ["inquire", "from", "fixed"];
 
-export async function updateBeat(_prev: ActionState, form: FormData): Promise<ActionState> {
+export async function updateBeat(
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
   const supabase = await requireAdmin();
   const id = String(form.get("id"));
   const num = (k: string) => {
@@ -57,13 +81,19 @@ export async function updateBeat(_prev: ActionState, form: FormData): Promise<Ac
   const line = String(form.get("line"));
   const status = String(form.get("status"));
   const priceDisplay = String(form.get("price_display"));
-  if (!LINES.includes(line) || !STATUSES.includes(status) || !PRICE.includes(priceDisplay)) {
+  if (
+    !LINES.includes(line) ||
+    !STATUSES.includes(status) ||
+    !PRICE.includes(priceDisplay)
+  ) {
     return { ok: false, message: "Invalid value." };
   }
   const bpm = num("bpm");
-  if (bpm !== null && (!Number.isInteger(bpm) || bpm < 40 || bpm > 220)) return { ok: false, message: "BPM must be 40–220." };
+  if (bpm !== null && (!Number.isInteger(bpm) || bpm < 40 || bpm > 220))
+    return { ok: false, message: "BPM must be 40–220." };
   const price = num("price_usd");
-  if (price !== null && (Number.isNaN(price) || price < 0)) return { ok: false, message: "Invalid price." };
+  if (price !== null && (Number.isNaN(price) || price < 0))
+    return { ok: false, message: "Invalid price." };
 
   const { error } = await supabase
     .from("beats")
@@ -90,29 +120,43 @@ export async function updateBeat(_prev: ActionState, form: FormData): Promise<Ac
   return { ok: true, message: "Saved." };
 }
 
-export async function createCollection(_prev: ActionState, form: FormData): Promise<ActionState> {
+export async function createCollection(
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
   const supabase = await requireAdmin();
   const title = String(form.get("title") ?? "").trim();
   const note = String(form.get("internal_note") ?? "").trim();
   const beatIds = form.getAll("beat_id").map(String);
   if (!title) return { ok: false, message: "Add a title." };
-  if (beatIds.length === 0) return { ok: false, message: "Pick at least one beat." };
+  if (beatIds.length === 0)
+    return { ok: false, message: "Pick at least one beat." };
   const { data, error } = await supabase
     .from("collections")
     .insert({ title, internal_note: note || null, visibility: "private_link" })
     .select("id, share_token")
     .single();
-  if (error || !data) return { ok: false, message: error?.message ?? "Could not create." };
+  if (error || !data)
+    return { ok: false, message: error?.message ?? "Could not create." };
   const { error: itemsError } = await supabase
     .from("collection_beats")
-    .insert(beatIds.map((beat_id, position) => ({ collection_id: data.id, beat_id, position })));
+    .insert(
+      beatIds.map((beat_id, position) => ({
+        collection_id: data.id,
+        beat_id,
+        position,
+      })),
+    );
   if (itemsError) return { ok: false, message: itemsError.message };
   return { ok: true, message: `/s/${data.share_token}` };
 }
 
 export async function deleteCollection(form: FormData) {
   const supabase = await requireAdmin();
-  await supabase.from("collections").delete().eq("id", String(form.get("id")));
+  await supabase
+    .from("collections")
+    .delete()
+    .eq("id", String(form.get("id")));
   redirect("/admin/collections");
 }
 
@@ -120,7 +164,10 @@ export async function updateInquiryStatus(form: FormData) {
   const supabase = await requireAdmin();
   const status = String(form.get("status"));
   if (!["new", "replied", "quoted", "won", "lost"].includes(status)) return;
-  await supabase.from("inquiries").update({ status }).eq("id", String(form.get("id")));
+  await supabase
+    .from("inquiries")
+    .update({ status })
+    .eq("id", String(form.get("id")));
   redirect("/admin");
 }
 
@@ -129,7 +176,15 @@ export async function updateInquiryStatus(form: FormData) {
 // These actions create the row first as a draft, then register the uploaded files and
 // only then apply the requested status, so a half-finished upload is never public.
 
-const KINDS = ["preview", "peaks", "artwork", "master_wav", "stems_zip", "midi", "other"] as const;
+const KINDS = [
+  "preview",
+  "peaks",
+  "artwork",
+  "master_wav",
+  "stems_zip",
+  "midi",
+  "other",
+] as const;
 type AssetKind = (typeof KINDS)[number];
 const PUBLIC_KINDS: AssetKind[] = ["preview", "peaks", "artwork"];
 
@@ -143,16 +198,28 @@ export interface NewBeatInput {
   tags: string[];
 }
 
-export async function createBeatDraft(input: NewBeatInput): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+export async function createBeatDraft(
+  input: NewBeatInput,
+): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
   const supabase = await requireAdmin();
   const title = input.title.trim();
-  if (!title || title.length > 120) return { ok: false, message: "Add a title (max 120 characters)." };
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(input.slug)) return { ok: false, message: "Invalid URL name." };
-  if (!LINES.includes(input.line)) return { ok: false, message: "Pick a line." };
-  if (input.bpm !== null && (!Number.isInteger(input.bpm) || input.bpm < 40 || input.bpm > 220)) {
+  if (!title || title.length > 120)
+    return { ok: false, message: "Add a title (max 120 characters)." };
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(input.slug))
+    return { ok: false, message: "Invalid URL name." };
+  if (!LINES.includes(input.line))
+    return { ok: false, message: "Pick a line." };
+  if (
+    input.bpm !== null &&
+    (!Number.isInteger(input.bpm) || input.bpm < 40 || input.bpm > 220)
+  ) {
     return { ok: false, message: "BPM must be 40–220." };
   }
-  const { data: last } = await supabase.from("beats").select("position").order("position", { ascending: false }).limit(1);
+  const { data: last } = await supabase
+    .from("beats")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1);
   const { data, error } = await supabase
     .from("beats")
     .insert({
@@ -162,7 +229,10 @@ export async function createBeatDraft(input: NewBeatInput): Promise<{ ok: true; 
       bpm: input.bpm,
       musical_key: input.musicalKey?.trim().slice(0, 20) || null,
       metadata_estimated: input.metadataEstimated,
-      tags: input.tags.map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12),
+      tags: input.tags
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 12),
       status: "draft",
       position: (last?.[0]?.position ?? 0) + 1,
     })
@@ -170,7 +240,12 @@ export async function createBeatDraft(input: NewBeatInput): Promise<{ ok: true; 
     .single();
   if (error || !data) {
     const taken = error?.code === "23505";
-    return { ok: false, message: taken ? "A beat with that URL name already exists." : (error?.message ?? "Could not create.") };
+    return {
+      ok: false,
+      message: taken
+        ? "A beat with that URL name already exists."
+        : (error?.message ?? "Could not create."),
+    };
   }
   return { ok: true, id: data.id };
 }
@@ -189,10 +264,13 @@ export async function registerAssets(
 ): Promise<ActionState> {
   const supabase = await requireAdmin();
   for (const a of assets) {
-    if (!KINDS.includes(a.kind as AssetKind)) return { ok: false, message: "Invalid file kind." };
+    if (!KINDS.includes(a.kind as AssetKind))
+      return { ok: false, message: "Invalid file kind." };
     const isPublic = PUBLIC_KINDS.includes(a.kind as AssetKind);
-    if (a.bucket !== (isPublic ? "public-media" : "private-masters")) return { ok: false, message: "Wrong bucket." };
-    if (!a.path.startsWith(`${beatId}/`)) return { ok: false, message: "Invalid path." };
+    if (a.bucket !== (isPublic ? "public-media" : "private-masters"))
+      return { ok: false, message: "Wrong bucket." };
+    if (!a.path.startsWith(`${beatId}/`))
+      return { ok: false, message: "Invalid path." };
   }
   if (assets.length) {
     // One file per kind per beat: replace the earlier file and row for that kind.
@@ -200,19 +278,42 @@ export async function registerAssets(
       .from("beat_assets")
       .select("id, bucket, path")
       .eq("beat_id", beatId)
-      .in("kind", assets.map((a) => a.kind));
-    for (const o of old ?? []) await supabase.storage.from(o.bucket).remove([o.path]);
-    if (old?.length) await supabase.from("beat_assets").delete().in("id", old.map((o) => o.id));
-    const { error } = await supabase.from("beat_assets").insert(
-      assets.map((a) => ({ beat_id: beatId, kind: a.kind, bucket: a.bucket, path: a.path, size_bytes: a.sizeBytes })),
-    );
+      .in(
+        "kind",
+        assets.map((a) => a.kind),
+      );
+    for (const o of old ?? [])
+      await supabase.storage.from(o.bucket).remove([o.path]);
+    if (old?.length)
+      await supabase
+        .from("beat_assets")
+        .delete()
+        .in(
+          "id",
+          old.map((o) => o.id),
+        );
+    const { error } = await supabase
+      .from("beat_assets")
+      .insert(
+        assets.map((a) => ({
+          beat_id: beatId,
+          kind: a.kind,
+          bucket: a.bucket,
+          path: a.path,
+          size_bytes: a.sizeBytes,
+        })),
+      );
     if (error) return { ok: false, message: error.message };
   }
   const patch: Record<string, unknown> = {};
-  if (opts.durationSec) patch.duration_sec = Math.round(opts.durationSec * 10) / 10;
+  if (opts.durationSec)
+    patch.duration_sec = Math.round(opts.durationSec * 10) / 10;
   if (opts.status && STATUSES.includes(opts.status)) patch.status = opts.status;
   if (Object.keys(patch).length) {
-    const { error } = await supabase.from("beats").update(patch).eq("id", beatId);
+    const { error } = await supabase
+      .from("beats")
+      .update(patch)
+      .eq("id", beatId);
     if (error) return { ok: false, message: error.message };
   }
   updateTag(BEATS_TAG);
@@ -220,21 +321,38 @@ export async function registerAssets(
 }
 
 /** Short-lived download link for a private file. Never shown to the public. */
-export async function privateFileLink(assetId: string): Promise<{ ok: boolean; url?: string; message?: string }> {
+export async function privateFileLink(
+  assetId: string,
+): Promise<{ ok: boolean; url?: string; message?: string }> {
   const supabase = await requireAdmin();
-  const { data: asset } = await supabase.from("beat_assets").select("bucket, path").eq("id", assetId).single();
-  if (!asset || asset.bucket !== "private-masters") return { ok: false, message: "Not found." };
-  const { data, error } = await supabase.storage.from("private-masters").createSignedUrl(asset.path, 300, { download: true });
-  if (error || !data) return { ok: false, message: error?.message ?? "Could not create link." };
+  const { data: asset } = await supabase
+    .from("beat_assets")
+    .select("bucket, path")
+    .eq("id", assetId)
+    .single();
+  if (!asset || asset.bucket !== "private-masters")
+    return { ok: false, message: "Not found." };
+  const { data, error } = await supabase.storage
+    .from("private-masters")
+    .createSignedUrl(asset.path, 300, { download: true });
+  if (error || !data)
+    return { ok: false, message: error?.message ?? "Could not create link." };
   return { ok: true, url: data.signedUrl };
 }
 
 export async function deleteAsset(assetId: string): Promise<ActionState> {
   const supabase = await requireAdmin();
-  const { data: asset } = await supabase.from("beat_assets").select("bucket, path").eq("id", assetId).single();
+  const { data: asset } = await supabase
+    .from("beat_assets")
+    .select("bucket, path")
+    .eq("id", assetId)
+    .single();
   if (!asset) return { ok: false, message: "Not found." };
   await supabase.storage.from(asset.bucket).remove([asset.path]);
-  const { error } = await supabase.from("beat_assets").delete().eq("id", assetId);
+  const { error } = await supabase
+    .from("beat_assets")
+    .delete()
+    .eq("id", assetId);
   if (error) return { ok: false, message: error.message };
   updateTag(BEATS_TAG);
   return { ok: true, message: "Removed." };
