@@ -12,7 +12,7 @@ interface SyncSetting {
 type Route = "speaker" | "wired" | "bluetooth";
 interface SyncStore {
   route: Route;
-  values: Partial<Record<Route, SyncSetting>>;
+  values: Partial<Record<string, SyncSetting>>;
 }
 
 // One correction per way of listening: Bluetooth adds its own delay, so its
@@ -85,7 +85,10 @@ export function MicPanel({
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
   const [store, setStore] = useState<SyncStore>({ route: "wired", values: {} });
-  const sync = store.values[store.route] ?? null;
+  // Echo cancellation (iOS voice processing) adds its own delay, so it gets its own value.
+  const slotFor = (route: Route, ec: boolean) => (ec ? `${route}-ec` : route);
+  const slot = slotFor(store.route, echo);
+  const sync = store.values[slot] ?? null;
   const [testing, setTesting] = useState<null | "speaker" | "tap">(null);
   const [note, setNote] = useState<string | null>(null);
   const taps = useRef<number[]>([]);
@@ -96,8 +99,21 @@ export function MicPanel({
     const s = loadSync();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStore(s);
-    engine?.setCalibratedLatency(s.values[s.route]?.latencySec ?? null);
-  }, [engine]);
+    engine?.setCalibratedLatency(
+      s.values[slotFor(s.route, echo)]?.latencySec ?? null,
+    );
+  }, [engine, echo]);
+
+  // A take's timing nudge can be saved as the setting for new takes (see TakeRow).
+  useEffect(() => {
+    const onSet = (e: Event) => {
+      const sec = (e as CustomEvent<number>).detail;
+      if (typeof sec === "number")
+        apply({ latencySec: Math.max(0, Math.min(1, sec)), method: "manual" });
+    };
+    window.addEventListener("jigba-sync-set", onSet);
+    return () => window.removeEventListener("jigba-sync-set", onSet);
+  });
 
   // List microphones once permission is granted (labels are hidden before that).
   useEffect(() => {
@@ -118,8 +134,8 @@ export function MicPanel({
 
   function apply(v: SyncSetting | null) {
     const values = { ...store.values };
-    if (v) values[store.route] = v;
-    else delete values[store.route];
+    if (v) values[slot] = v;
+    else delete values[slot];
     const next = { ...store, values };
     setStore(next);
     storeSync(next);
@@ -131,7 +147,9 @@ export function MicPanel({
     setStore(next);
     storeSync(next);
     setNote(null);
-    engine?.setCalibratedLatency(next.values[route]?.latencySec ?? null);
+    engine?.setCalibratedLatency(
+      next.values[slotFor(route, echo)]?.latencySec ?? null,
+    );
   }
 
   const current = engine ? (sync?.latencySec ?? engine.estimatedLatency()) : 0;
@@ -141,16 +159,14 @@ export function MicPanel({
     if (!engine) return;
     setNote(null);
     setTesting("speaker");
-    // Echo cancellation would erase the clicks, so test with it off.
-    if (echo)
-      await arm({ echoCancellation: false, deviceId: deviceId || undefined });
+    // Measured with the same echo setting used for recording, since it changes the delay.
     const r = await engine.measureLatency();
-    if (echo)
-      await arm({ echoCancellation: true, deviceId: deviceId || undefined });
     setTesting(null);
     if (r === null) {
       setNote(
-        "Couldn't hear the clicks clearly. Unplug headphones, turn the volume up and try again in a quiet room.",
+        echo
+          ? 'Echo cancellation filtered out the clicks. Record a short take clapping on the beat, line it up with the take\'s − / + timing, then tap "Use for new takes".'
+          : "Couldn't hear the clicks clearly. Unplug headphones, turn the volume up and try again in a quiet room.",
       );
       return;
     }

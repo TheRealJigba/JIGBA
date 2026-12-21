@@ -135,6 +135,23 @@ export function TakeRow({
               +
             </button>
           </span>
+          {take.nudgeMs !== 0 && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("jigba-sync-set", {
+                    detail: take.latencySec - take.nudgeMs / 1000,
+                  }),
+                )
+              }
+              className="underline text-[var(--muted)]"
+              title="Save this timing as the delay compensation for new takes"
+            >
+              Use for new takes
+            </button>
+          )}
           <button
             type="button"
             disabled={disabled || !buffer}
