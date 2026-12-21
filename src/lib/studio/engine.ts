@@ -39,6 +39,10 @@ export class StudioEngine {
     resolveStopped: () => void;
   } | null = null;
 
+  private calib: Float32Array[] | null = null;
+  /** Round-trip latency measured with the sync test on this device, if any. */
+  calibratedLatency: number | null = null;
+
   onLevel: ((peak: number) => void) | null = null;
   onEnded: (() => void) | null = null;
 
@@ -83,7 +87,16 @@ export class StudioEngine {
   }
 
   /** Total delay between scheduling a beat sample and the matching voice reaching the recorder. */
+  setCalibratedLatency(v: number | null) {
+    this.calibratedLatency = v;
+  }
+
   latency(): number {
+    if (this.calibratedLatency !== null) return this.calibratedLatency;
+    return this.estimatedLatency();
+  }
+
+  estimatedLatency(): number {
     return (
       (this.ctx.baseLatency || 0) +
       (this.ctx.outputLatency || 0) +
@@ -176,7 +189,7 @@ export class StudioEngine {
   }
 
   /** Ask for the microphone. Browser processing is off by default because it degrades the voice. */
-  async armMic(opts: { echoCancellation: boolean }) {
+  async armMic(opts: { echoCancellation: boolean; deviceId?: string }) {
     await this.ctx.resume();
     this.disarmMic();
     this.stream = await navigator.mediaDevices.getUserMedia({
@@ -185,6 +198,7 @@ export class StudioEngine {
         noiseSuppression: false,
         autoGainControl: false,
         channelCount: 1,
+        ...(opts.deviceId ? { deviceId: { exact: opts.deviceId } } : {}),
       },
     });
     const settings = this.stream
@@ -221,6 +235,7 @@ export class StudioEngine {
 
   private onWorklet(m: { type: string; data?: Float32Array; peak?: number }) {
     if (m.type === "level") this.onLevel?.(m.peak ?? 0);
+    else if (m.type === "data" && this.calib && m.data) this.calib.push(m.data);
     else if (m.type === "data" && this.rec && m.data) {
       this.rec.pending.push(m.data);
       this.rec.pendingLen += m.data.length;
@@ -306,6 +321,125 @@ export class StudioEngine {
     this.takeBuffers.delete(r.take.id);
     if (r.take.frames > 0) await this.loadTake(r.take);
     return r.take;
+  }
+
+  /**
+   * Sync test: play clicks out loud and time when the mic hears them.
+   * Returns the median round-trip delay in seconds, or null if the clicks weren't heard clearly.
+   */
+  async measureLatency(): Promise<number | null> {
+    if (!this.recNode || this.rec) return null;
+    await this.ctx.resume();
+    this.stop();
+    const sr = this.ctx.sampleRate;
+    const n = 8;
+    const gap = 0.5;
+    const click = this.ctx.createBuffer(1, Math.round(sr * 0.004), sr);
+    const cd = click.getChannelData(0);
+    for (let i = 0; i < cd.length; i++)
+      cd[i] = (i % 2 ? -1 : 1) * Math.exp(-i / (sr * 0.0008)) * 0.9;
+    const t0 = this.ctx.currentTime + 0.3;
+    for (let i = 0; i < n; i++) {
+      const s = this.ctx.createBufferSource();
+      s.buffer = click;
+      s.connect(this.ctx.destination);
+      s.start(t0 + 0.25 + i * gap);
+    }
+    this.calib = [];
+    this.recNode.port.postMessage({ cmd: "start", at: t0 });
+    await new Promise((r) =>
+      setTimeout(r, (0.3 + 0.25 + n * gap + 0.3) * 1000),
+    );
+    this.recNode.port.postMessage({ cmd: "stop" });
+    await new Promise((r) => setTimeout(r, 150));
+    const parts = this.calib;
+    this.calib = null;
+    const total = parts.reduce((a, p) => a + p.length, 0);
+    const x = new Float32Array(total);
+    let o = 0;
+    for (const p of parts) {
+      x.set(p, o);
+      o += p.length;
+    }
+    const delays: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const from = Math.round((0.25 + i * gap) * sr);
+      const to = Math.min(x.length, from + Math.round(0.45 * sr));
+      if (to <= from) break;
+      let peak = 0;
+      let noise = 0;
+      for (let j = from; j < to; j++) peak = Math.max(peak, Math.abs(x[j]));
+      for (let j = Math.max(0, from - Math.round(0.05 * sr)); j < from; j++)
+        noise = Math.max(noise, Math.abs(x[j]));
+      if (peak < 0.02 || peak < noise * 4) continue;
+      const thr = peak * 0.35;
+      for (let j = from; j < to; j++) {
+        if (Math.abs(x[j]) >= thr) {
+          delays.push((j - from) / sr);
+          break;
+        }
+      }
+    }
+    if (delays.length < 5) return null;
+    delays.sort((a, b) => a - b);
+    const med = delays[Math.floor(delays.length / 2)];
+    const spread = delays.filter((d) => Math.abs(d - med) < 0.004).length;
+    if (spread < Math.ceil(delays.length * 0.6)) return null;
+    return med;
+  }
+
+  /** Input latency reported for the current mic (seconds). */
+  get micLatency() {
+    return this.inputLatency;
+  }
+
+  get micDeviceId(): string | undefined {
+    return this.stream?.getAudioTracks()[0]?.getSettings().deviceId;
+  }
+
+  /**
+   * Tap test for headphones (incl. Bluetooth): schedules clicks; the caller records
+   * ctx.currentTime on each tap and passes them to tapLatency().
+   */
+  async playClicks(n = 10, gap = 0.6): Promise<number[]> {
+    await this.ctx.resume();
+    this.stop();
+    const sr = this.ctx.sampleRate;
+    const click = this.ctx.createBuffer(1, Math.round(sr * 0.03), sr);
+    const cd = click.getChannelData(0);
+    for (let i = 0; i < cd.length; i++)
+      cd[i] =
+        Math.sin((2 * Math.PI * 1500 * i) / sr) *
+        Math.exp(-i / (sr * 0.006)) *
+        0.8;
+    const t0 = this.ctx.currentTime + 0.4;
+    const times: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const s = this.ctx.createBufferSource();
+      s.buffer = click;
+      s.connect(this.ctx.destination);
+      s.start(t0 + i * gap);
+      times.push(t0 + i * gap);
+    }
+    return times;
+  }
+
+  /** Median delay between scheduled clicks and the taps that followed them, plus mic input latency. */
+  tapLatency(clicks: number[], taps: number[]): number | null {
+    const gap = clicks.length > 1 ? clicks[1] - clicks[0] : 0.6;
+    const d: number[] = [];
+    for (const t of taps) {
+      // Pair each tap with the latest click before it (taps land after the click is heard).
+      let best: number | null = null;
+      for (const c of clicks)
+        if (c <= t + 0.05 && t - c < gap * 0.95) best = t - c;
+      if (best !== null) d.push(best);
+    }
+    const use = d.slice(2); // the first taps are warm-up
+    if (use.length < 4) return null;
+    use.sort((a, b) => a - b);
+    const med = use[Math.floor(use.length / 2)];
+    return Math.max(0, med) + this.inputLatency;
   }
 
   /** Beat + enabled takes, rendered offline. */

@@ -19,6 +19,7 @@ import {
 import { alignedTake, StudioEngine } from "@/lib/studio/engine";
 import { downloadBlob, encodeWav, safeFileName } from "@/lib/studio/wav";
 import { TakeRow } from "./TakeRow";
+import { MicPanel } from "./MicPanel";
 
 export interface CatalogInfo {
   status: "available" | "sold" | "unlisted";
@@ -37,6 +38,7 @@ export function Workspace({
 }) {
   const player = usePlayer();
   const engineRef = useRef<StudioEngine | null>(null);
+  const [engine, setEngine] = useState<StudioEngine | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [project, setProject] = useState<Project | null>(null);
   const [takes, setTakes] = useState<Take[]>([]);
@@ -64,6 +66,8 @@ export function Workspace({
     let alive = true;
     const engine = new StudioEngine();
     engineRef.current = engine;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEngine(engine);
     engine.setBeatVolume(0.8);
     engine.onLevel = (p) => setLevel(p);
     (async () => {
@@ -175,10 +179,13 @@ export function Workspace({
     return () => window.removeEventListener("keydown", onKey);
   }, [togglePlay]);
 
-  async function armMic(echoCancellation = echo) {
+  async function armMic(opts: {
+    echoCancellation: boolean;
+    deviceId?: string;
+  }) {
     setMicError(null);
     try {
-      await engineRef.current?.armMic({ echoCancellation });
+      await engineRef.current?.armMic(opts);
       setArmed(true);
     } catch (err) {
       const name = err instanceof DOMException ? err.name : "";
@@ -332,7 +339,10 @@ export function Workspace({
           />
           <p className="mt-1 text-sm text-[var(--muted)]">
             Beat:{" "}
-            <Link href={`/beats/${beat.slug}`} className="underline hover:text-[var(--accent)]">
+            <Link
+              href={`/beats/${beat.slug}`}
+              className="underline hover:text-[var(--accent)]"
+            >
               {beat.title}
             </Link>
           </p>
@@ -442,88 +452,21 @@ export function Workspace({
             )}
           </section>
 
-          {/* Mic */}
-          <section
-            className="rounded-lg border border-[var(--line)] p-4"
-            aria-label="Microphone"
-          >
-            {!armed ? (
-              <div className="flex flex-col gap-3">
-                <p className="text-sm">
-                  To record, the Studio needs your microphone. Your voice stays
-                  on this device; nothing is uploaded.
-                </p>
-                <p className="text-xs text-[var(--muted)]">
-                  Use headphones: with speakers the beat leaks into the mic.
-                  Only your voice is recorded, the beat is never in the take.
-                </p>
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => void armMic()}
-                    className="rounded-full bg-[var(--text)] px-4 py-2 text-sm font-medium text-[var(--bg)]"
-                  >
-                    Enable mic
-                  </button>
-                  <label className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                    <input
-                      type="checkbox"
-                      checked={echo}
-                      onChange={(e) => setEcho(e.target.checked)}
-                    />
-                    No headphones (echo cancellation, lower quality)
-                  </label>
-                </div>
-                {micError && <p className="text-sm text-red-400">{micError}</p>}
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="text-sm">Mic on</span>
-                <div
-                  className="h-2 w-40 overflow-hidden rounded-full bg-[var(--line)]"
-                  aria-label="Input level"
-                  role="meter"
-                  aria-valuemin={0}
-                  aria-valuemax={1}
-                  aria-valuenow={level}
-                >
-                  <div
-                    className={`h-full ${level > 0.95 ? "bg-red-500" : "bg-[var(--accent)]"}`}
-                    style={{
-                      width: `${Math.min(100, Math.sqrt(level) * 100)}%`,
-                    }}
-                  />
-                </div>
-                {level > 0.95 && (
-                  <span className="text-xs text-red-400">Too loud</span>
-                )}
-                <label className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                  <input
-                    type="checkbox"
-                    checked={echo}
-                    disabled={recording}
-                    onChange={(e) => {
-                      setEcho(e.target.checked);
-                      void armMic(e.target.checked);
-                    }}
-                  />
-                  Echo cancellation
-                </label>
-                <button
-                  type="button"
-                  disabled={recording}
-                  className="ml-auto text-xs text-[var(--muted)] underline"
-                  onClick={() => {
-                    engineRef.current?.disarmMic();
-                    setArmed(false);
-                    setLevel(0);
-                  }}
-                >
-                  Turn mic off
-                </button>
-              </div>
-            )}
-          </section>
+          <MicPanel
+            engine={engine}
+            armed={armed}
+            recording={recording}
+            level={level}
+            echo={echo}
+            setEcho={setEcho}
+            arm={armMic}
+            disarm={() => {
+              engineRef.current?.disarmMic();
+              setArmed(false);
+              setLevel(0);
+            }}
+            micError={micError}
+          />
 
           {/* Takes */}
           <section aria-label="Takes">
