@@ -58,3 +58,19 @@
 - Sincronía: se compensa la latencia que informa el navegador (salida + entrada) y cada toma tiene un ajuste fino de ±10 ms.
 - Descargas: cada toma como WAV 24-bit, solo voz, alineada a 0:00 del beat para soltarla en un DAW; y una demo MP3 (preview + tomas activas).
 - Si el beat se vende, el proyecto se conserva y muestra el aviso. Pendiente (Fase 3): sincronizar con cuenta para abrir el proyecto en otro dispositivo.
+
+## Sincronía por forma de escuchar (21/12/2026)
+
+- El Studio guarda un valor de retraso distinto para parlante, auriculares con cable y Bluetooth. Antes había uno solo y un valor medido con Bluetooth se aplicaba a todo.
+- Prueba de parlante: el micrófono escucha clics y mide solo. Prueba de auriculares: el artista toca en cada clic.
+- iOS decide la salida de audio: si se graba con el micrófono del iPhone, el sonido sale por el parlante aunque haya auriculares Bluetooth conectados.
+
+## Fase 3: cuentas opcionales (21/12/2026)
+
+- Cuenta opcional con link al email (misma mecánica que el admin). Todo sigue funcionando sin cuenta.
+- Tablas `studio_projects`, `studio_takes`, `favorites` con RLS: cada artista ve solo lo suyo; el admin no accede al trabajo de los artistas. Bucket privado `studio-takes`, una carpeta por usuario, tope de 200 MB por artista.
+- El Studio sincroniza en los dos sentidos: letras y título (gana el más nuevo), tomas (se suben una vez como WAV 16-bit mono; si se borró en otro dispositivo, se borra acá).
+- Favoritos: sin cuenta quedan en el navegador; al iniciar sesión se suman a la cuenta.
+- Borrar cuenta: borra archivos, proyectos, tomas, favoritos y el usuario. Las consultas enviadas quedan para JIGBA. Las cuentas admin no se pueden borrar desde la web.
+- Página de privacidad en `/legal/privacy`, descripción de lo que hace la web hoy.
+- Limitación actual: sin dominio y SMTP propio, Supabase solo manda mails de acceso a miembros del proyecto. Abrir cuentas al público necesita dominio + Resend como SMTP.
