@@ -31,8 +31,9 @@ export function AccountView({ beats }: { beats: Beat[] }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const uid = user?.id ?? null;
   useEffect(() => {
-    if (!user) return;
+    if (!uid) return;
     let alive = true;
     const sb = browserClient();
     void sb
@@ -44,7 +45,7 @@ export function AccountView({ beats }: { beats: Beat[] }) {
     return () => {
       alive = false;
     };
-  }, [user]);
+  }, [uid]);
 
   if (!ready) return <p className="text-[var(--muted)]">Loading…</p>;
   if (!user) {

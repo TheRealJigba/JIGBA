@@ -50,19 +50,20 @@ export function StudioHome() {
   }, []);
 
   // Signed in: bring this browser and the account up to date, then list again.
+  const uid = user?.id ?? null;
   useEffect(() => {
-    if (!user) return;
+    if (!uid) return;
     let alive = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSyncState("syncing");
-    syncAll(user.id)
+    syncAll(uid)
       .then(() => alive && setSyncState("done"))
       .catch(() => alive && setSyncState("error"))
       .finally(() => alive && void load());
     return () => {
       alive = false;
     };
-  }, [user]);
+  }, [uid]);
 
   if (failed) {
     return (

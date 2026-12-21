@@ -62,9 +62,10 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  const userId = user?.id ?? null;
   // Signed in: merge this browser's favorites into the account, then mirror the account's list.
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     let alive = true;
     const sb = browserClient();
     (async () => {
@@ -84,7 +85,7 @@ export function AccountProvider({ children }: { children: React.ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [user]);
+  }, [userId]);
 
   const toggleFavorite = useCallback(
     (beatId: string) => {
