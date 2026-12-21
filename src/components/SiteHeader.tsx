@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AccountLink } from "./account/AccountLink";
 
 export function SiteHeader() {
   return (
@@ -22,6 +23,9 @@ export function SiteHeader() {
             <Link href="/design" className="hover:text-[var(--accent)]">
               Design preview
             </Link>
+          </li>
+          <li>
+            <AccountLink />
           </li>
         </ul>
       </nav>

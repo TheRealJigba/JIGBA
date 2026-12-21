@@ -9,6 +9,8 @@ import {
   storageEstimate,
   type Project,
 } from "@/lib/studio/db";
+import { deleteRemoteProject, syncAll } from "@/lib/studio/sync";
+import { useAccount } from "@/components/account/AccountProvider";
 
 interface Row extends Project {
   takes: number;
@@ -19,6 +21,10 @@ export function StudioHome() {
   const [usage, setUsage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const { user, ready } = useAccount();
+  const [syncState, setSyncState] = useState<
+    "idle" | "syncing" | "done" | "error"
+  >("idle");
 
   async function load() {
     try {
@@ -42,6 +48,21 @@ export function StudioHome() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, []);
+
+  // Signed in: bring this browser and the account up to date, then list again.
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSyncState("syncing");
+    syncAll(user.id)
+      .then(() => alive && setSyncState("done"))
+      .catch(() => alive && setSyncState("error"))
+      .finally(() => alive && void load());
+    return () => {
+      alive = false;
+    };
+  }, [user]);
 
   if (failed) {
     return (
@@ -96,11 +117,15 @@ export function StudioHome() {
               </Link>
               {confirming === p.id ? (
                 <span className="flex items-center gap-3 text-sm">
-                  Delete project and its takes?
+                  {user && p.ownerId === user.id
+                    ? "Delete everywhere, including your account?"
+                    : "Delete project and its takes?"}
                   <button
                     type="button"
                     className="text-red-400 underline"
                     onClick={async () => {
+                      if (user && p.ownerId === user.id)
+                        await deleteRemoteProject(p.id);
                       await deleteProject(p.id);
                       setConfirming(null);
                       void load();
@@ -130,8 +155,29 @@ export function StudioHome() {
         </ul>
       )}
       <p className="mt-6 text-xs text-[var(--muted)]">
-        Projects are saved in this browser only{usage ? ` (${usage})` : ""}.
-        Clearing site data deletes them; download takes you want to keep.
+        {user ? (
+          <>
+            {syncState === "syncing"
+              ? "Syncing with your account…"
+              : syncState === "error"
+                ? "Couldn't reach your account right now; showing what's on this device."
+                : "Synced with your account."}{" "}
+            Projects open on any device where you sign in.
+          </>
+        ) : (
+          <>
+            Projects are saved in this browser only{usage ? ` (${usage})` : ""}.
+            Clearing site data deletes them.{" "}
+            {ready && (
+              <Link
+                href="/account/login?next=/studio"
+                className="underline hover:text-[var(--text)]"
+              >
+                Sign in to keep them on every device.
+              </Link>
+            )}
+          </>
+        )}
       </p>
     </section>
   );

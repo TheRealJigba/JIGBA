@@ -4,6 +4,8 @@ import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SampleBanner } from "@/components/SampleBanner";
+import { AccountProvider } from "@/components/account/AccountProvider";
+import Link from "next/link";
 import "./globals.css";
 
 const display = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
@@ -21,10 +23,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col pb-24">
         <PlayerProvider>
-          <SampleBanner />
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <PlayerBar />
+          <AccountProvider>
+            <SampleBanner />
+            <SiteHeader />
+            <main className="flex-1">{children}</main>
+            <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-[var(--muted)]">
+              <Link href="/legal/privacy" className="hover:text-[var(--text)]">
+                Privacy
+              </Link>
+            </footer>
+            <PlayerBar />
+          </AccountProvider>
         </PlayerProvider>
       </body>
     </html>

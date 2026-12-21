@@ -9,6 +9,7 @@ import { BeatDetailPlayer } from "./BeatDetailPlayer";
 import { BeatCard } from "@/components/BeatCard";
 import { Cover } from "@/components/Cover";
 import { OpenInStudio } from "@/components/studio/OpenInStudio";
+import { FavoriteButton } from "@/components/account/FavoriteButton";
 
 export async function generateStaticParams() {
   return (await getBeats()).map((b) => ({ slug: b.slug }));
@@ -58,6 +59,7 @@ export default async function BeatPage({ params }: PageProps<"/beats/[slug]">) {
           <BeatDetailPlayer beat={beat} />
           <div className="flex flex-wrap items-center gap-3">
             <OpenInStudio beat={beat} />
+            <FavoriteButton beatId={beat.id} title={beat.title} size={22} />
             <span className="text-sm text-[var(--muted)]">
               Write over it and record a demo. No account needed.
             </span>

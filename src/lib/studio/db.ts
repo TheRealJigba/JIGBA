@@ -24,6 +24,8 @@ export interface Project {
   lyrics: string;
   createdAt: number;
   updatedAt: number;
+  /** Account that this project syncs with, once it has been uploaded. */
+  ownerId?: string;
 }
 
 export interface Take {
@@ -43,6 +45,9 @@ export interface Take {
   enabled: boolean;
   /** False while recording, or if the tab closed mid-take (the chunks saved so far are kept). */
   complete: boolean;
+  /** Audio is in the artist's cloud storage. */
+  uploaded?: boolean;
+  updatedAt?: number;
 }
 
 interface Chunk {
@@ -108,9 +113,14 @@ export async function getProject(id: string): Promise<Project | undefined> {
   );
 }
 
-export async function saveProject(p: Project): Promise<void> {
+export async function saveProject(
+  p: Project,
+  keepTimestamp = false,
+): Promise<void> {
   await wrap(
-    (await store("projects", "readwrite")).put({ ...p, updatedAt: Date.now() }),
+    (await store("projects", "readwrite")).put(
+      keepTimestamp ? p : { ...p, updatedAt: Date.now() },
+    ),
   );
 }
 
@@ -144,8 +154,8 @@ export async function countTakes(projectId: string): Promise<number> {
   return wrap((await store("takes")).index("projectId").count(projectId));
 }
 
-export async function saveTake(t: Take): Promise<void> {
-  await wrap((await store("takes", "readwrite")).put(t));
+export async function saveTake(t: Take, touch = false): Promise<void> {
+  await wrap((await store("takes", "readwrite")).put(touch ? { ...t, updatedAt: Date.now() } : t));
 }
 
 export async function deleteTake(id: string): Promise<void> {
@@ -173,6 +183,16 @@ export async function putChunk(
       data,
     } satisfies Chunk),
   );
+}
+
+/** Replace a take's audio with the given samples (used when downloading from the cloud). */
+export async function writeTakeAudio(
+  takeId: string,
+  data: Float32Array,
+  chunk = 44100,
+): Promise<void> {
+  for (let i = 0, seq = 0; i < data.length; i += chunk, seq++)
+    await putChunk(takeId, seq, data.slice(i, i + chunk));
 }
 
 /** All samples of a take, in order. */

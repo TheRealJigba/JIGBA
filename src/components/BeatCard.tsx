@@ -8,6 +8,7 @@ import { PlayButton } from "./player/PlayButton";
 import { usePlayer } from "./player/PlayerProvider";
 import { Waveform } from "./player/Waveform";
 import { Cover } from "./Cover";
+import { FavoriteButton } from "./account/FavoriteButton";
 
 export function BeatCard({ beat }: { beat: Beat }) {
   const p = usePlayer();
@@ -44,6 +45,7 @@ export function BeatCard({ beat }: { beat: Beat }) {
         >
           {sold ? "Sold" : "Available"}
         </span>
+        <FavoriteButton beatId={beat.id} title={beat.title} />
       </div>
       <Waveform
         peaksUrl={beat.peaksUrl}

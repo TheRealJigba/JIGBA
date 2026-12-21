@@ -19,6 +19,14 @@ import {
 import { alignedTake, StudioEngine } from "@/lib/studio/engine";
 import { downloadBlob, encodeWav, safeFileName } from "@/lib/studio/wav";
 import { TakeRow } from "./TakeRow";
+import { useAccount } from "@/components/account/AccountProvider";
+import {
+  deleteRemoteTake,
+  pushProject,
+  pushTake,
+  pushTakeMeta,
+  syncProject,
+} from "@/lib/studio/sync";
 import { MicPanel } from "./MicPanel";
 
 export interface CatalogInfo {
@@ -37,6 +45,12 @@ export function Workspace({
   catalog: Record<string, CatalogInfo>;
 }) {
   const player = usePlayer();
+  const account = useAccount();
+  const [cloud, setCloud] = useState<
+    "off" | "syncing" | "synced" | "error" | "other"
+  >("off");
+  const [cloudMsg, setCloudMsg] = useState<string | null>(null);
+  const metaTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const engineRef = useRef<StudioEngine | null>(null);
   const [engine, setEngine] = useState<StudioEngine | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -61,6 +75,34 @@ export function Workspace({
   const peaksUrl = info?.peaksUrl ?? project?.beat.peaksUrl ?? "";
 
   // ---------- Load ----------
+  /** Read the project and takes from this browser and load any audio not loaded yet. */
+  const refresh = useCallback(
+    async (engine: StudioEngine): Promise<boolean> => {
+      const p = await getProject(projectId);
+      if (!p) return false;
+      setProject(p);
+      projectRef.current = p;
+      const ts = await listTakes(projectId);
+      if (engine.duration === 0)
+        await engine.loadBeat(
+          catalog[p.beat.slug]?.previewUrl ?? p.beat.previewUrl,
+        );
+      for (const t of ts) await engine.loadTake(t);
+      setTakes(ts);
+      setBuffers(
+        new Map(
+          ts.flatMap((t) => {
+            const b = engine.takeBuffer(t.id);
+            return b ? [[t.id, b] as const] : [];
+          }),
+        ),
+      );
+      setDuration(engine.duration);
+      return true;
+    },
+    [projectId, catalog],
+  );
+
   useEffect(() => {
     player.pause();
     let alive = true;
@@ -72,28 +114,8 @@ export function Workspace({
     engine.onLevel = (p) => setLevel(p);
     (async () => {
       try {
-        const p = await getProject(projectId);
-        if (!alive) return;
-        if (!p) return setPhase("missing");
-        setProject(p);
-        projectRef.current = p;
-        const ts = await listTakes(projectId);
-        await engine.loadBeat(
-          catalog[p.beat.slug]?.previewUrl ?? p.beat.previewUrl,
-        );
-        for (const t of ts) await engine.loadTake(t);
-        if (!alive) return;
-        setTakes(ts);
-        setBuffers(
-          new Map(
-            ts.flatMap((t) => {
-              const b = engine.takeBuffer(t.id);
-              return b ? [[t.id, b] as const] : [];
-            }),
-          ),
-        );
-        setDuration(engine.duration);
-        setPhase("ready");
+        const found = await refresh(engine);
+        if (alive) setPhase(found ? "ready" : "missing");
       } catch {
         if (alive) setPhase("error");
       }
@@ -108,6 +130,59 @@ export function Workspace({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  // ---------- Cloud sync (signed-in artists) ----------
+  const uid = account.user?.id ?? null;
+  const uidRef = useRef<string | null>(null);
+  useEffect(() => {
+    uidRef.current = uid;
+  }, [uid]);
+  const syncedFor = useRef<string | null>(null);
+  useEffect(() => {
+    const e = engineRef.current;
+    if (
+      !uid ||
+      !e ||
+      (phase !== "ready" && phase !== "missing") ||
+      syncedFor.current === uid
+    )
+      return;
+    syncedFor.current = uid;
+    let alive = true;
+    (async () => {
+      setCloud("syncing");
+      try {
+        await syncProject(projectId, uid);
+        if (!alive || e.isRecording) return setCloud("synced");
+        const found = await refresh(e);
+        if (!alive) return;
+        setPhase(found ? "ready" : "missing");
+        setCloud(
+          found && projectRef.current?.ownerId === uid ? "synced" : "other",
+        );
+      } catch {
+        if (alive) setCloud("error");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [uid, phase, projectId, refresh]);
+
+  async function cloudPush(fn: (uid: string) => Promise<unknown>) {
+    const id = uidRef.current;
+    if (!id) return;
+    const owner = projectRef.current?.ownerId;
+    if (owner && owner !== id) return; // another account's project on this device
+    setCloud("syncing");
+    try {
+      await fn(id);
+      setCloud("synced");
+    } catch (err) {
+      setCloud("error");
+      setCloudMsg(err instanceof Error ? err.message : null);
+    }
+  }
 
   // ---------- Playhead ----------
   useEffect(() => {
@@ -137,6 +212,15 @@ export function Workspace({
       if (t && t.frames === 0) await deleteTake(t.id);
       const b = t ? e.takeBuffer(t.id) : undefined;
       if (t && b) setBuffers((m) => new Map(m).set(t.id, b));
+      if (t && t.frames > 0) {
+        void cloudPush(async (id) => {
+          if (projectRef.current) await pushProject(projectRef.current, id);
+          const up = await pushTake(t, id);
+          setTakes((ts) =>
+            ts.map((x) => (x.id === up.id ? { ...x, uploaded: true } : x)),
+          );
+        });
+      }
       setBusy(null);
     } else e.stop();
     setPlaying(false);
@@ -239,6 +323,8 @@ export function Workspace({
       saveTimer.current = null;
       if (projectRef.current) await saveProject(projectRef.current);
       setSaved("saved");
+      const p = projectRef.current;
+      if (p) void cloudPush((id) => pushProject(p, id));
     }, 600);
   }
 
@@ -247,11 +333,24 @@ export function Workspace({
     if (!t) return;
     const next = { ...t, ...patch };
     setTakes((ts) => ts.map((x) => (x.id === id ? next : x)));
-    await saveTake(next);
+    await saveTake(next, true);
+    if (next.uploaded) {
+      const timers = metaTimers.current;
+      clearTimeout(timers.get(id));
+      timers.set(
+        id,
+        setTimeout(() => {
+          timers.delete(id);
+          void cloudPush(() => pushTakeMeta(next));
+        }, 800),
+      );
+    }
   }
 
   async function removeTake(id: string) {
+    const t = takes.find((x) => x.id === id);
     await deleteTake(id);
+    if (t?.uploaded) void cloudPush((uid) => deleteRemoteTake(t, uid));
     engineRef.current?.forgetTake(id);
     setTakes((ts) => ts.filter((x) => x.id !== id));
     setBuffers((m) => {
@@ -293,9 +392,20 @@ export function Workspace({
       <div className="max-w-lg">
         <h1 className="font-display text-4xl">Project not on this device</h1>
         <p className="mt-3 text-[var(--muted)]">
-          Studio projects are saved in the browser where they were made. Open
-          this link on that device, or start a new one from any beat.
+          {uid
+            ? cloud === "syncing"
+              ? "Looking for it in your account…"
+              : "It isn't in your account either. It may have been deleted, or saved without signing in on another device."
+            : "Studio projects are saved in the browser where they were made. Sign in to open projects saved to your account."}
         </p>
+        {!uid && account.ready && (
+          <Link
+            href={`/account/login?next=/studio/${projectId}`}
+            className="mt-6 mr-6 inline-block underline"
+          >
+            Sign in
+          </Link>
+        )}
         <Link href="/studio" className="mt-6 inline-block underline">
           Your projects
         </Link>
@@ -356,6 +466,32 @@ export function Workspace({
           </Link>
         )}
       </header>
+
+      <p className="-mt-4 font-mono text-xs text-[var(--muted)]" role="status">
+        {!uid ? (
+          <>
+            Saved on this device.{" "}
+            {account.ready && (
+              <Link
+                href={`/account/login?next=/studio/${projectId}`}
+                className="underline hover:text-[var(--accent)]"
+              >
+                Sign in to keep it on every device
+              </Link>
+            )}
+          </>
+        ) : cloud === "syncing" ? (
+          "Syncing…"
+        ) : cloud === "synced" ? (
+          "Synced to your account"
+        ) : cloud === "other" ? (
+          "This project belongs to another account on this device, so it isn't synced."
+        ) : cloud === "error" ? (
+          `Couldn't sync right now${cloudMsg ? `: ${cloudMsg}` : ""}. Your work is safe on this device.`
+        ) : (
+          "Saved on this device"
+        )}
+      </p>
 
       {status === "sold" && (
         <p className="rounded-md border border-[var(--line)] p-4 text-sm">

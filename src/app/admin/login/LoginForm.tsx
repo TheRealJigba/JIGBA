@@ -3,10 +3,11 @@
 import { useActionState } from "react";
 import { sendMagicLink, type ActionState } from "../actions";
 
-export function LoginForm() {
+export function LoginForm({ next = "/admin" }: { next?: string }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(sendMagicLink, { ok: false });
   return (
     <form action={action} className="mt-6 flex flex-col gap-3">
+      <input type="hidden" name="next" value={next} />
       <input
         type="email"
         name="email"

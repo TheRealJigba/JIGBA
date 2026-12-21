@@ -9,25 +9,45 @@ interface SyncSetting {
   method: Method;
 }
 
-const KEY = "jigba-studio-sync";
-
-export function loadSync(): SyncSetting | null {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return v && typeof v.latencySec === "number" ? v : null;
-  } catch {
-    return null;
-  }
+type Route = "speaker" | "wired" | "bluetooth";
+interface SyncStore {
+  route: Route;
+  values: Partial<Record<Route, SyncSetting>>;
 }
 
-function storeSync(v: SyncSetting | null) {
+// One correction per way of listening: Bluetooth adds its own delay, so its
+// value must never be applied when recording through the speaker or wired headphones.
+const KEY = "jigba-studio-sync-v2";
+
+function loadSync(): SyncStore {
   try {
-    if (v) localStorage.setItem(KEY, JSON.stringify(v));
-    else localStorage.removeItem(KEY);
+    localStorage.removeItem("jigba-studio-sync"); // old single value, could hold a Bluetooth delay
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (
+      v &&
+      ["speaker", "wired", "bluetooth"].includes(v.route) &&
+      typeof v.values === "object"
+    )
+      return v;
+  } catch {
+    /* storage blocked */
+  }
+  return { route: "wired", values: {} };
+}
+
+function storeSync(v: SyncStore) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(v));
   } catch {
     /* storage blocked */
   }
 }
+
+const ROUTE_LABEL: Record<Route, string> = {
+  speaker: "Speaker",
+  wired: "Wired headphones",
+  bluetooth: "Bluetooth",
+};
 
 const METHOD_LABEL: Record<Method, string> = {
   estimate: "browser estimate",
@@ -64,18 +84,19 @@ export function MicPanel({
 }: Props) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState<string>("");
-  const [sync, setSync] = useState<SyncSetting | null>(null);
+  const [store, setStore] = useState<SyncStore>({ route: "wired", values: {} });
+  const sync = store.values[store.route] ?? null;
   const [testing, setTesting] = useState<null | "speaker" | "tap">(null);
   const [note, setNote] = useState<string | null>(null);
   const taps = useRef<number[]>([]);
   const clicks = useRef<number[]>([]);
 
-  // Restore this device's sync setting.
+  // Restore this device's sync settings.
   useEffect(() => {
     const s = loadSync();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSync(s);
-    engine?.setCalibratedLatency(s?.latencySec ?? null);
+    setStore(s);
+    engine?.setCalibratedLatency(s.values[s.route]?.latencySec ?? null);
   }, [engine]);
 
   // List microphones once permission is granted (labels are hidden before that).
@@ -96,9 +117,21 @@ export function MicPanel({
   }, [armed, engine]);
 
   function apply(v: SyncSetting | null) {
-    setSync(v);
-    storeSync(v);
+    const values = { ...store.values };
+    if (v) values[store.route] = v;
+    else delete values[store.route];
+    const next = { ...store, values };
+    setStore(next);
+    storeSync(next);
     engine?.setCalibratedLatency(v?.latencySec ?? null);
+  }
+
+  function setRoute(route: Route) {
+    const next = { ...store, route };
+    setStore(next);
+    storeSync(next);
+    setNote(null);
+    engine?.setCalibratedLatency(next.values[route]?.latencySec ?? null);
   }
 
   const current = engine ? (sync?.latencySec ?? engine.estimatedLatency()) : 0;
@@ -145,6 +178,10 @@ export function MicPanel({
     }
     apply({ latencySec: r, method: "tap" });
     setNote(`Measured ${Math.round(r * 1000)} ms. New takes will use it.`);
+  }
+
+  function onTap() {
+    if (engine) taps.current.push(engine.ctx.currentTime);
   }
 
   const btn =
@@ -258,7 +295,26 @@ export function MicPanel({
         </label>
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-[var(--line)] pt-3">
+      <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[var(--muted)]">Listening on</span>
+          {(Object.keys(ROUTE_LABEL) as Route[]).map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={store.route === r}
+              disabled={recording || testing !== null}
+              onClick={() => setRoute(r)}
+              className={`rounded-full border px-3 py-1 disabled:opacity-50 ${
+                store.route === r
+                  ? "border-[var(--accent)] text-[var(--accent)]"
+                  : "border-[var(--line)] hover:border-[var(--muted)]"
+              }`}
+            >
+              {ROUTE_LABEL[r]}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[var(--muted)]">Delay compensation</span>
           <span className="font-mono tabular-nums">{ms} ms</span>
@@ -296,38 +352,37 @@ export function MicPanel({
           {sync && (
             <button
               type="button"
-              className="underline text-[var(--muted)]"
+              className="text-[var(--muted)] underline"
               disabled={recording || testing !== null}
               onClick={() => apply(null)}
             >
               Reset
             </button>
           )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className={btn}
-            disabled={recording || testing !== null}
-            onClick={() => void speakerTest()}
-          >
-            {testing === "speaker" ? "Listening…" : "Sync test (speaker)"}
-          </button>
-          <button
-            type="button"
-            className={btn}
-            disabled={recording || testing !== null}
-            onClick={() => void tapTest()}
-          >
-            Sync test (headphones)
-          </button>
+          {store.route === "speaker" ? (
+            <button
+              type="button"
+              className={btn}
+              disabled={recording || testing !== null}
+              onClick={() => void speakerTest()}
+            >
+              {testing === "speaker" ? "Listening…" : "Run sync test"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={btn}
+              disabled={recording || testing !== null}
+              onClick={() => void tapTest()}
+            >
+              Run sync test
+            </button>
+          )}
         </div>
         {testing === "tap" && (
           <button
             type="button"
-            onPointerDown={() =>
-              engine && taps.current.push(engine.ctx.currentTime)
-            }
+            onPointerDown={onTap}
             className="h-24 w-full rounded-lg bg-[var(--accent)] font-display text-2xl text-[var(--accent-ink)] active:opacity-80"
           >
             Tap on every click
@@ -335,7 +390,11 @@ export function MicPanel({
         )}
         <p className="text-xs text-[var(--muted)]">
           {note ??
-            "Speaker test: phone or laptop speaker, no headphones. Headphones test (Bluetooth too): tap on each click you hear. Run it with the setup you'll record with."}
+            (store.route === "speaker"
+              ? "Sync test: the mic listens to a few clicks from the speaker and measures the delay. Turn the volume up."
+              : store.route === "bluetooth" && !sync
+                ? "Bluetooth adds its own delay. Run the sync test: tap on each click you hear in your headphones."
+                : "Sync test: tap on each click you hear in your headphones. Each way of listening keeps its own value.")}
         </p>
       </div>
     </section>

@@ -22,10 +22,12 @@ export async function sendMagicLink(_prev: ActionState, form: FormData): Promise
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "Enter a valid email." };
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const nextRaw = String(form.get("next") ?? "/admin");
+  const next = /^\/(admin|account|studio)(\/[\w\-/]*)?$/.test(nextRaw) ? nextRaw : "/admin";
   const supabase = await serverClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/admin` },
+    options: { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) return { ok: false, message: "Could not send the link. Try again in a few minutes." };
   return { ok: true, message: "Check your email for the sign-in link." };
