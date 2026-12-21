@@ -108,8 +108,13 @@ export function MicPanel({
   useEffect(() => {
     const onSet = (e: Event) => {
       const sec = (e as CustomEvent<number>).detail;
-      if (typeof sec === "number")
-        apply({ latencySec: Math.max(0, Math.min(1, sec)), method: "manual" });
+      if (typeof sec === "number") {
+        const v = Math.max(0, Math.min(1, sec));
+        apply({ latencySec: v, method: "manual" });
+        setNote(
+          `Saved: new takes in this mode use ${Math.round(v * 1000)} ms.`,
+        );
+      }
     };
     window.addEventListener("jigba-sync-set", onSet);
     return () => window.removeEventListener("jigba-sync-set", onSet);

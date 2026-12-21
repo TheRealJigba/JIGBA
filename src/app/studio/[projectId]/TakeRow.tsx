@@ -39,6 +39,7 @@ export function TakeRow({
   onDownload,
 }: Props) {
   const [confirm, setConfirm] = useState(false);
+  const [savedMs, setSavedMs] = useState<number | null>(null);
   const peaks = useMemo(() => miniPeaks(buffer), [buffer]);
   const dur = take.frames / take.sampleRate;
   const begins = Math.max(0, take.startSec + take.nudgeMs / 1000);
@@ -68,6 +69,7 @@ export function TakeRow({
             {live
               ? "Recording…"
               : `${formatTime(Math.round(begins))} → ${formatTime(Math.round(begins + dur))}`}
+            {!live ? ` · comp. ${Math.round(take.latencySec * 1000)} ms` : ""}
             {!live && !take.complete
               ? " · recovered after an interruption"
               : ""}
@@ -139,17 +141,19 @@ export function TakeRow({
             <button
               type="button"
               disabled={disabled}
-              onClick={() =>
+              onClick={() => {
+                const sec = Math.max(0, take.latencySec - take.nudgeMs / 1000);
                 window.dispatchEvent(
-                  new CustomEvent("jigba-sync-set", {
-                    detail: take.latencySec - take.nudgeMs / 1000,
-                  }),
-                )
-              }
+                  new CustomEvent("jigba-sync-set", { detail: sec }),
+                );
+                setSavedMs(Math.round(sec * 1000));
+              }}
               className="underline text-[var(--muted)]"
               title="Save this timing as the delay compensation for new takes"
             >
-              Use for new takes
+              {savedMs !== null
+                ? `Saved: ${savedMs} ms for new takes`
+                : "Use for new takes"}
             </button>
           )}
           <button
