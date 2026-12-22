@@ -2,12 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { createBeatDraft, registerAssets, type UploadedAsset } from "../../actions";
+import {
+  createBeatDraft,
+  registerAssets,
+  type UploadedAsset,
+} from "../../actions";
 import { slugify } from "@/lib/audio/prepare";
 import { MAX_BYTES, preparePreview, uploadAsset } from "@/lib/audio/upload";
 
-const f = "rounded border border-[var(--line)] bg-[var(--bg)] px-2 py-1.5 text-sm outline-none focus:border-[var(--accent)]";
-const l = "flex flex-col gap-1 text-[11px] uppercase tracking-wider text-[var(--muted)]";
+const f =
+  "rounded border border-[var(--line)] bg-[var(--bg)] px-2 py-1.5 text-sm outline-none focus:border-[var(--accent)]";
+const l =
+  "flex flex-col gap-1 text-[11px] uppercase tracking-wider text-[var(--muted)]";
 
 export function NewBeatForm() {
   const [title, setTitle] = useState("");
@@ -15,7 +21,9 @@ export function NewBeatForm() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [step, setStep] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ slug: string; status: string } | null>(null);
+  const [done, setDone] = useState<{ slug: string; status: string } | null>(
+    null,
+  );
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,9 +37,13 @@ export function NewBeatForm() {
     const preview = file("preview");
     const stems = file("stems");
     const midi = file("midi");
-    if (!master && !preview) return setError("Add the master WAV, or at least an MP3 preview.");
+    if (!master && !preview)
+      return setError("Add the master WAV, or at least an MP3 preview.");
     for (const x of [master, preview, stems, midi]) {
-      if (x && x.size > MAX_BYTES) return setError(`${x.name} is over 50 MB, the current storage limit per file.`);
+      if (x && x.size > MAX_BYTES)
+        return setError(
+          `${x.name} is over 50 MB, the current storage limit per file.`,
+        );
     }
     const bpmRaw = String(fd.get("bpm") ?? "").trim();
     const status = String(fd.get("status"));
@@ -50,7 +62,12 @@ export function NewBeatForm() {
       if (!created.ok) throw new Error(created.message);
       const id = created.id;
 
-      const { assets, durationSec } = await preparePreview(id, (preview ?? master)!, !!preview, setStep);
+      const { assets, durationSec } = await preparePreview(
+        id,
+        (preview ?? master)!,
+        !!preview,
+        setStep,
+      );
       const all: UploadedAsset[] = [...assets];
       if (master) {
         setStep("Uploading master WAV (private)…");
@@ -82,7 +99,9 @@ export function NewBeatForm() {
       <div className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-6">
         <p className="font-display text-2xl">Uploaded.</p>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          {done.status === "available" ? "It's live in the catalog." : "Saved as a draft. It won't show publicly until you set it Available."}
+          {done.status === "available"
+            ? "It's live in the catalog."
+            : "Saved as a draft. It won't show publicly until you set it Available."}
         </p>
         <div className="mt-4 flex gap-4 text-sm">
           {done.status === "available" && (
@@ -93,7 +112,11 @@ export function NewBeatForm() {
           <Link href="/admin/beats" className="underline">
             All beats
           </Link>
-          <button type="button" className="underline" onClick={() => window.location.reload()}>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => window.location.reload()}
+          >
             Upload another
           </button>
         </div>
@@ -103,7 +126,10 @@ export function NewBeatForm() {
 
   const busy = step !== null;
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-4">
+    <form
+      onSubmit={onSubmit}
+      className="grid gap-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-4"
+    >
       <fieldset disabled={busy} className="contents">
         <label className={`${l} sm:col-span-2`}>
           Title
@@ -150,37 +176,71 @@ export function NewBeatForm() {
         </label>
         <label className={`${l} sm:col-span-2`}>
           Tags (comma)
-          <input name="tags" placeholder="soul, dusty, sample-based" className={f} />
+          <input
+            name="tags"
+            placeholder="soul, dusty, sample-based"
+            className={f}
+          />
         </label>
         <label className={`${l} sm:col-span-2`}>
           After upload
           <select name="status" className={f} defaultValue="draft">
             <option value="draft">Keep as draft (not public)</option>
             <option value="available">Publish as Available</option>
-            <option value="unlisted">Unlisted (only in private selections)</option>
+            <option value="unlisted">
+              Unlisted (only in private selections)
+            </option>
           </select>
         </label>
 
         <div className="grid gap-4 border-t border-[var(--line)] pt-4 sm:col-span-4 sm:grid-cols-2">
           <label className={l}>
             Master WAV · private
-            <input type="file" name="master" accept=".wav,audio/wav,audio/x-wav" className="text-sm normal-case" />
-            <span className="normal-case tracking-normal">The public 128 kbps MP3 preview is made from it here, in your browser.</span>
+            <input
+              type="file"
+              name="master"
+              accept=".wav,audio/wav,audio/x-wav"
+              className="text-sm normal-case"
+            />
+            <span className="normal-case tracking-normal">
+              The public 128 kbps MP3 preview is made from it here, in your
+              browser.
+            </span>
           </label>
           <label className={l}>
             Preview MP3 · public · optional
-            <input type="file" name="preview" accept=".mp3,audio/mpeg" className="text-sm normal-case" />
-            <span className="normal-case tracking-normal">Only if you want a different preview than the master.</span>
+            <input
+              type="file"
+              name="preview"
+              accept=".mp3,audio/mpeg"
+              className="text-sm normal-case"
+            />
+            <span className="normal-case tracking-normal">
+              Only if you want a different preview than the master.
+            </span>
           </label>
           <label className={l}>
             Stems ZIP · private · optional
-            <input type="file" name="stems" accept=".zip,application/zip" className="text-sm normal-case" />
+            <input
+              type="file"
+              name="stems"
+              accept=".zip,application/zip"
+              className="text-sm normal-case"
+            />
           </label>
           <label className={l}>
             MIDI · private · optional
-            <input type="file" name="midi" accept=".mid,.midi,.zip" className="text-sm normal-case" />
+            <input
+              type="file"
+              name="midi"
+              accept=".mid,.midi,.zip"
+              className="text-sm normal-case"
+            />
           </label>
-          <p className="text-xs text-[var(--muted)] sm:col-span-2">Max 50 MB per file. Private files are never public; only you can download them from the admin.</p>
+          <p className="text-xs text-[var(--muted)] sm:col-span-2">
+            Max 50 MB per file. Private files are never public; only you can
+            download them from the admin.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:col-span-4">

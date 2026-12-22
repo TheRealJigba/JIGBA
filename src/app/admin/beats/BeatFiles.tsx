@@ -2,8 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteAsset, privateFileLink, registerAssets, type UploadedAsset } from "../actions";
-import { MAX_BYTES, preparePreview, uploadAsset, type Kind } from "@/lib/audio/upload";
+import {
+  deleteAsset,
+  privateFileLink,
+  registerAssets,
+  type UploadedAsset,
+} from "../actions";
+import {
+  MAX_BYTES,
+  preparePreview,
+  uploadAsset,
+  type Kind,
+} from "@/lib/audio/upload";
 
 export interface AssetRow {
   id: string;
@@ -21,10 +31,17 @@ const LABEL: Record<string, string> = {
   midi: "MIDI",
 };
 
-const mb = (n: number | null) => (n ? `${(n / 1024 / 1024).toFixed(1)} MB` : "");
+const mb = (n: number | null) =>
+  n ? `${(n / 1024 / 1024).toFixed(1)} MB` : "";
 
 /** Per-beat file manager: add/replace masters, stems, MIDI or the preview; download private files. */
-export function BeatFiles({ beatId, assets }: { beatId: string; assets: AssetRow[] }) {
+export function BeatFiles({
+  beatId,
+  assets,
+}: {
+  beatId: string;
+  assets: AssetRow[];
+}) {
   const router = useRouter();
   const [step, setStep] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -37,7 +54,12 @@ export function BeatFiles({ beatId, assets }: { beatId: string; assets: AssetRow
       let list: UploadedAsset[] = [];
       let durationSec: number | undefined;
       if (kind === "preview" || kind === "preview-from-wav") {
-        const r = await preparePreview(beatId, file, kind === "preview", setStep);
+        const r = await preparePreview(
+          beatId,
+          file,
+          kind === "preview",
+          setStep,
+        );
         list = r.assets;
         durationSec = r.durationSec;
       } else {
@@ -63,13 +85,22 @@ export function BeatFiles({ beatId, assets }: { beatId: string; assets: AssetRow
   }
 
   async function remove(a: AssetRow) {
-    if (!window.confirm(`Delete ${LABEL[a.kind] ?? a.kind}? This removes the file from storage.`)) return;
+    if (
+      !window.confirm(
+        `Delete ${LABEL[a.kind] ?? a.kind}? This removes the file from storage.`,
+      )
+    )
+      return;
     const r = await deleteAsset(a.id);
     setMsg(r.message ?? null);
     router.refresh();
   }
 
-  const picker = (kind: Kind | "preview-from-wav", label: string, accept: string) => (
+  const picker = (
+    kind: Kind | "preview-from-wav",
+    label: string,
+    accept: string,
+  ) => (
     <label className="cursor-pointer rounded-full border border-[var(--line)] px-3 py-1 text-xs hover:border-[var(--accent)]">
       {label}
       <input
@@ -88,10 +119,14 @@ export function BeatFiles({ beatId, assets }: { beatId: string; assets: AssetRow
 
   return (
     <div className="flex flex-col gap-3 border-t border-[var(--line)] p-4">
-      <p className="text-[11px] uppercase tracking-wider text-[var(--muted)]">Files</p>
+      <p className="text-[11px] uppercase tracking-wider text-[var(--muted)]">
+        Files
+      </p>
       <ul className="flex flex-col gap-1 text-sm">
         {assets.filter((a) => a.kind !== "peaks").length === 0 && (
-          <li className="text-[var(--muted)]">No uploaded files yet. The preview ships with the site.</li>
+          <li className="text-[var(--muted)]">
+            No uploaded files yet. The preview ships with the site.
+          </li>
         )}
         {assets
           .filter((a) => a.kind !== "peaks")
@@ -99,24 +134,49 @@ export function BeatFiles({ beatId, assets }: { beatId: string; assets: AssetRow
             <li key={a.id} className="flex flex-wrap items-center gap-3">
               <span>{LABEL[a.kind] ?? a.kind}</span>
               <span className="font-mono text-xs text-[var(--muted)]">
-                {a.bucket === "private-masters" ? "private" : "public"} · {mb(a.size_bytes)}
+                {a.bucket === "private-masters" ? "private" : "public"} ·{" "}
+                {mb(a.size_bytes)}
               </span>
               {a.bucket === "private-masters" && (
-                <button type="button" className="text-xs underline" onClick={() => download(a.id)}>
+                <button
+                  type="button"
+                  className="text-xs underline"
+                  onClick={() => download(a.id)}
+                >
                   Download
                 </button>
               )}
-              <button type="button" className="text-xs text-[var(--muted)] underline" onClick={() => remove(a)}>
+              <button
+                type="button"
+                className="text-xs text-[var(--muted)] underline"
+                onClick={() => remove(a)}
+              >
                 Delete
               </button>
             </li>
           ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
-        {picker("master_wav", has("master_wav") ? "Replace master WAV" : "Add master WAV", ".wav,audio/wav,audio/x-wav")}
-        {picker("stems_zip", has("stems_zip") ? "Replace stems" : "Add stems ZIP", ".zip,application/zip")}
-        {picker("midi", has("midi") ? "Replace MIDI" : "Add MIDI", ".mid,.midi,.zip")}
-        {picker("preview-from-wav", "New preview from WAV", ".wav,audio/wav,audio/x-wav")}
+        {picker(
+          "master_wav",
+          has("master_wav") ? "Replace master WAV" : "Add master WAV",
+          ".wav,audio/wav,audio/x-wav",
+        )}
+        {picker(
+          "stems_zip",
+          has("stems_zip") ? "Replace stems" : "Add stems ZIP",
+          ".zip,application/zip",
+        )}
+        {picker(
+          "midi",
+          has("midi") ? "Replace MIDI" : "Add MIDI",
+          ".mid,.midi,.zip",
+        )}
+        {picker(
+          "preview-from-wav",
+          "New preview from WAV",
+          ".wav,audio/wav,audio/x-wav",
+        )}
         {picker("preview", "New preview MP3", ".mp3,audio/mpeg")}
         {(step || msg) && (
           <span className="text-xs text-[var(--muted)]" role="status">

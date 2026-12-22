@@ -74,3 +74,12 @@
 - Borrar cuenta: borra archivos, proyectos, tomas, favoritos y el usuario. Las consultas enviadas quedan para JIGBA. Las cuentas admin no se pueden borrar desde la web.
 - Página de privacidad en `/legal/privacy`, descripción de lo que hace la web hoy.
 - Limitación actual: sin dominio y SMTP propio, Supabase solo manda mails de acceso a miembros del proyecto. Abrir cuentas al público necesita dominio + Resend como SMTP.
+
+## Fase 4, parte 1: ventas con cobro manual (22/12/2026)
+
+- Precio de exclusiva: USD 125 en todos los beats (precio fijo visible), igual para cualquier método de pago. Los beats nuevos arrancan en 125.
+- Métodos: Western Union, Zelle, PayPal, otro. Los datos de pago nunca están en la web; JIGBA los manda por privado.
+- Orden: número correlativo (desde #1001), beat, artista, contacto, monto, método, referencia interna. Se crea desde una consulta o a mano en Admin → Sales.
+- Al marcar "paid": el beat pasa a vendido (no se puede pagar dos veces el mismo beat), la consulta pasa a "won" y se generan links firmados de 30 días a los archivos privados del beat (WAV, stems, MIDI). El artista recibe `/d/<token>` con sus descargas y recibo imprimible. Los links se pueden renovar.
+- Se entrega WAV + stems: hay que subirlos en Beats → Files de cada beat.
+- Contrato: pendiente (se redacta aparte); el recibo dice que los términos están en el acuerdo que manda JIGBA.
