@@ -11,11 +11,18 @@ interface PlayerState {
   duration: number;
   volume: number;
   error: string | null;
+  queue: Beat[];
 }
 
 interface PlayerApi extends PlayerState {
-  /** Play a beat, or toggle play/pause if it is already the current one. */
-  toggle: (beat: Beat) => void;
+  /**
+   * Play a beat, or toggle play/pause if it is already the current one.
+   * `queue` is the list it was picked from; next, previous and the end of a beat move along it.
+   */
+  toggle: (beat: Beat, queue?: Beat[]) => void;
+  /** Undefined when there is nothing after (or before) the current beat. */
+  next?: () => void;
+  previous?: () => void;
   pause: () => void;
   seek: (seconds: number) => void;
   setVolume: (v: number) => void;
@@ -39,6 +46,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     duration: 0,
     volume: 0.9,
     error: null,
+    queue: [],
   });
 
   useEffect(() => {
@@ -75,7 +83,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
-    audio.addEventListener("ended", onPause);
     audio.addEventListener("waiting", onWaiting);
     audio.addEventListener("canplay", onCanPlay);
     audio.addEventListener("loadedmetadata", onMeta);
@@ -86,7 +93,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.src = "";
       audio.removeEventListener("play", onPlay);
       audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("ended", onPause);
       audio.removeEventListener("waiting", onWaiting);
       audio.removeEventListener("canplay", onCanPlay);
       audio.removeEventListener("loadedmetadata", onMeta);
@@ -94,20 +100,42 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const toggle = useCallback((beat: Beat) => {
+  const load = useCallback((beat: Beat) => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (currentSlugRef.current === beat.slug) {
-      if (audio.paused) void audio.play().catch(() => undefined);
-      else audio.pause();
-      return;
-    }
     currentSlugRef.current = beat.slug;
     audio.src = beat.previewUrl;
     audio.currentTime = 0;
     setState((s) => ({ ...s, current: beat, currentTime: 0, duration: beat.durationSec, isLoading: true, error: null }));
     void audio.play().catch(() => undefined);
   }, []);
+
+  const toggle = useCallback(
+    (beat: Beat, queue?: Beat[]) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (queue) setState((s) => ({ ...s, queue }));
+      if (currentSlugRef.current !== beat.slug) {
+        if (!queue) setState((s) => ({ ...s, queue: [] }));
+        load(beat);
+      } else if (audio.paused) void audio.play().catch(() => undefined);
+      else audio.pause();
+    },
+    [load],
+  );
+
+  const index = state.queue.findIndex((b) => b.slug === state.current?.slug);
+  const after = index >= 0 ? state.queue[index + 1] : undefined;
+  const before = index > 0 ? state.queue[index - 1] : undefined;
+  const next = useMemo(() => after && (() => load(after)), [after, load]);
+  const previous = useMemo(() => before && (() => load(before)), [before, load]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !next) return;
+    audio.addEventListener("ended", next);
+    return () => audio.removeEventListener("ended", next);
+  }, [next]);
 
   const pause = useCallback(() => audioRef.current?.pause(), []);
 
@@ -125,7 +153,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setState((s) => ({ ...s, volume: vol }));
   }, []);
 
-  const api = useMemo<PlayerApi>(() => ({ ...state, toggle, pause, seek, setVolume }), [state, toggle, pause, seek, setVolume]);
+  const api = useMemo<PlayerApi>(() => ({ ...state, toggle, next, previous, pause, seek, setVolume }), [state, toggle, next, previous, pause, seek, setVolume]);
 
   return <PlayerContext.Provider value={api}>{children}</PlayerContext.Provider>;
 }

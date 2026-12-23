@@ -4,12 +4,13 @@ import { browserClient } from "@/lib/supabase/browser";
 import type { UploadedAsset } from "@/app/admin/actions";
 import { computePeaks, decode, encodeMp3 } from "./prepare";
 
-export type Kind = "preview" | "peaks" | "master_wav" | "stems_zip" | "midi";
+export type Kind = "preview" | "peaks" | "artwork" | "master_wav" | "stems_zip" | "midi";
 
 const PRIVATE: Kind[] = ["master_wav", "stems_zip", "midi"];
 const EXT: Record<Kind, string> = {
   preview: "preview.mp3",
   peaks: "peaks.json",
+  artwork: "cover.jpg",
   master_wav: "master.wav",
   stems_zip: "stems.zip",
   midi: "midi",
@@ -29,6 +30,36 @@ export async function uploadAsset(beatId: string, kind: Kind, body: Blob, fileNa
     .upload(path, body, { upsert: true, contentType: body.type || "application/octet-stream", cacheControl: "3600" });
   if (error) throw new Error(`Upload failed (${kind}): ${error.message}`);
   return { kind, bucket, path, sizeBytes: body.size };
+}
+
+const COVER_PX = 1600;
+
+/** Crops a cover to a centered square and saves it as a JPEG, so large PNGs from image tools stay light. */
+export async function prepareCover(source: File): Promise<Blob> {
+  const image = await createImageBitmap(source);
+  const side = Math.min(image.width, image.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = Math.min(side, COVER_PX);
+  canvas
+    .getContext("2d")!
+    .drawImage(
+      image,
+      (image.width - side) / 2,
+      (image.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error("Could not read that image."))),
+      "image/jpeg",
+      0.88,
+    ),
+  );
 }
 
 /**

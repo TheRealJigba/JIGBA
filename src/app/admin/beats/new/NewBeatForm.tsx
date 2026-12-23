@@ -244,7 +244,7 @@ export function NewBeatForm() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:col-span-4">
-          <button className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60">
+          <button className="rounded bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60">
             {busy ? "Working…" : "Upload beat"}
           </button>
           {step && (
@@ -253,7 +253,7 @@ export function NewBeatForm() {
             </span>
           )}
           {error && (
-            <span className="text-sm text-red-400" role="alert">
+            <span className="text-sm text-danger" role="alert">
               {error}
             </span>
           )}

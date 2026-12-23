@@ -8,8 +8,8 @@ export default function PrivacyPage() {
   const h = "font-display mt-10 text-2xl";
   const p = "mt-3 text-[var(--muted)] leading-relaxed";
   return (
-    <article className="mx-auto max-w-2xl px-4 py-12">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+    <article className="max-w-2xl px-5 py-12">
+      <p className="label text-[var(--accent-text)]">
         Privacy
       </p>
       <h1 className="font-display mt-2 text-5xl">Your data, plainly</h1>

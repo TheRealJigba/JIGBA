@@ -62,7 +62,7 @@ export function BulkMasters({ targets }: { targets: MasterTarget[] }) {
   return (
     <div className="flex flex-col gap-4">
       <label
-        className={`w-fit cursor-pointer rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] ${busy ? "opacity-50" : ""}`}
+        className={`w-fit cursor-pointer rounded bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] ${busy ? "opacity-50" : ""}`}
       >
         {busy ? "Uploading…" : "Choose WAV files"}
         <input

@@ -98,3 +98,12 @@
 - Beat title, stage name and payment method are filled in; the other fields show as blanks to complete when signing.
 - With no stems on file, the delivery page says stems are sent within 24 hours of payment. Adding a private file to a sold beat refreshes the buyer's links automatically. The agreement still allows up to 7 days.
 - Sales → "Cancel sale (test or refund)" cancels a paid order, puts the beat back on sale and moves the private files so links already handed out stop working.
+
+## Diseño claro y portadas (2026-12-23)
+
+- Dirección elegida por JIGBA: fondo claro ("B · Claro"), con el naranja `#ff5b14`, la tipografía alta y condensada (Anton) y el retrato de su propio póster. Reemplaza a "Late Session"; se borró `/design`.
+- Cada beat tiene portada cuadrada y dos colores (`src/lib/covers.ts`) que tiñen su página y el reproductor. Una portada subida en Admin → Beats → Files reemplaza a la de `public/covers`; los colores siguen saliendo del código.
+- Las portadas de paisajes de `public/covers` son provisorias: JIGBA las quiere más abstractas, raras y vintage. Hypnotic Luxury, Sunset Cadillac, Gritty Blues y Cold Cathedral ya prueban cuatro direcciones nuevas.
+- `public/portrait.webp` es un recorte del póster, en baja resolución, hasta tener la foto original.
+- Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
+- El sitio sigue con `noindex` hasta el lanzamiento.

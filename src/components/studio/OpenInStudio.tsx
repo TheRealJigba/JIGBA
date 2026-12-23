@@ -40,7 +40,7 @@ export function OpenInStudio({
         disabled={busy}
         className={
           className ??
-          "rounded-full border border-[var(--line)] px-4 py-2 text-sm hover:border-[var(--accent)] disabled:opacity-60"
+          "rounded border border-[var(--line)] px-4 py-2 text-sm hover:border-[var(--accent)] disabled:opacity-60"
         }
         onClick={async () => {
           setBusy(true);
@@ -59,7 +59,7 @@ export function OpenInStudio({
         {busy ? "Opening…" : "Open in Studio"}
       </button>
       {error && (
-        <p className="text-xs text-red-400">
+        <p className="text-xs text-danger">
           The Studio needs browser storage. Private browsing may block it.
         </p>
       )}

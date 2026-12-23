@@ -10,13 +10,13 @@ export function CollectionPicks({ beats, collectionId }: { beats: Beat[]; collec
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_340px]">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 xl:grid-cols-3">
         {beats.map((b) => (
           <div key={b.slug} className="flex flex-col gap-2">
-            <BeatCard beat={b} />
+            <BeatCard beat={b} queue={beats} />
             {b.status === "available" && b.id && (
-              <label className="flex cursor-pointer items-center gap-2 px-1 text-sm">
+              <label className="flex cursor-pointer items-center gap-2 py-1">
                 <input
                   type="checkbox"
                   checked={picked.includes(b.id)}

@@ -100,7 +100,7 @@ export function AccountView({ beats }: { beats: Beat[] }) {
     <div className="flex flex-col gap-12">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+          <p className="label text-[var(--accent-text)]">
             Account
           </p>
           <h1 className="font-display mt-2 text-5xl">Your library</h1>
@@ -128,9 +128,9 @@ export function AccountView({ beats }: { beats: Beat[] }) {
             </Link>
           </p>
         ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
             {saved.map((b) => (
-              <BeatCard key={b.slug} beat={b} />
+              <BeatCard key={b.slug} beat={b} queue={saved} />
             ))}
           </div>
         )}
@@ -204,12 +204,12 @@ export function AccountView({ beats }: { beats: Beat[] }) {
           type="button"
           disabled={confirmText !== "DELETE" || deleting}
           onClick={() => void deleteAccount()}
-          className="mt-4 rounded-full border border-red-500/70 px-4 py-2 text-sm text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+          className="mt-4 rounded border border-danger px-4 py-2 text-sm text-danger hover:bg-danger/10 disabled:opacity-40"
         >
           {deleting ? "Deleting…" : "Delete my account"}
         </button>
         {deleteError && (
-          <p className="mt-3 text-sm text-red-400">{deleteError}</p>
+          <p className="mt-3 text-sm text-danger">{deleteError}</p>
         )}
       </section>
     </div>

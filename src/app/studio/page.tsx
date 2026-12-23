@@ -5,8 +5,8 @@ export const metadata: Metadata = { title: "Studio" };
 
 export default function StudioPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+    <div className="max-w-4xl px-5 py-12">
+      <p className="label text-[var(--accent-text)]">
         Creative Studio
       </p>
       <h1 className="font-display mt-2 text-5xl">

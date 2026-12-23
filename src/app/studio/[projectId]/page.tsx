@@ -30,7 +30,7 @@ export default function StudioProjectPage({
   params,
 }: PageProps<"/studio/[projectId]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="px-5 py-10">
       <Suspense
         fallback={<p className="text-[var(--muted)]">Opening the Studio…</p>}
       >

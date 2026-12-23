@@ -36,7 +36,7 @@ export function MarkPaid({ id }: { id: string }) {
       />
       <button
         disabled={pending}
-        className="rounded-full bg-[var(--accent)] px-3 py-1 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
+        className="rounded bg-[var(--accent)] px-3 py-1 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
       >
         {pending ? "Saving…" : "Mark paid & deliver"}
       </button>

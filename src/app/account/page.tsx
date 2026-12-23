@@ -15,7 +15,7 @@ async function Loader() {
 
 export default function AccountPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12">
+    <div className="px-5 py-12">
       <Suspense fallback={<p className="text-[var(--muted)]">Loading…</p>}>
         <Loader />
       </Suspense>

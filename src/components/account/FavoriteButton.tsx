@@ -23,7 +23,7 @@ export function FavoriteButton({
         on ? `Remove ${title} from favorites` : `Save ${title} to favorites`
       }
       title={on ? "Saved" : "Save"}
-      className={`shrink-0 rounded-full p-1.5 transition-colors ${on ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
+      className={`shrink-0 rounded-full p-1.5 transition-colors ${on ? "text-[var(--accent-text)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}
     >
       <svg
         width={size}
