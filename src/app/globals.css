@@ -56,8 +56,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The home page opens with the full-size lettering, so the small one steps aside. */
-body:has(.home-hero) .site-logo {
+/*
+ * The home page opens with the full-size lettering, so the small one steps aside. After moving to
+ * another page Next.js keeps the home in the document, hidden with an inline style: skip that one.
+ */
+body:has(.home-hero:not([style*="display: none"])) .site-logo {
   visibility: hidden;
 }
 
