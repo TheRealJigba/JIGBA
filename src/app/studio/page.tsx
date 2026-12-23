@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InAppNotice } from "@/components/InAppBrowser";
 import { StudioHome } from "./StudioHome";
 
 export const metadata: Metadata = { title: "Studio" };
@@ -16,6 +17,7 @@ export default function StudioPage() {
         Pick a beat, write your verse and record takes right in the browser. No
         account needed: everything stays on this device.
       </p>
+      <InAppNotice reason="studio" path="/studio" />
       <StudioHome />
     </div>
   );
