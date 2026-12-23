@@ -4,15 +4,12 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Beat } from "@/lib/types";
 import { CONTACT } from "@/lib/site";
+import { chatLink, PROFILE_URL } from "@/lib/instagram";
 import { submitInquiry } from "@/app/actions/inquiry";
 import { CoverImage } from "@/components/CoverImage";
 import { PlayButton } from "@/components/player/PlayButton";
 import { usePicks } from "@/components/bundle/PicksProvider";
 
-const CHAT = `https://ig.me/m/${CONTACT.instagram}`;
-const PROFILE = `https://www.instagram.com/${CONTACT.instagram}/`;
-/** ig.me opens the chat in the phone app, but Instagram's website doesn't support it. */
-const onPhone = () => window.matchMedia("(pointer: coarse)").matches;
 const field =
   "w-full rounded border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-base text-[var(--text)] outline-none focus:border-[var(--text)]";
 const primary =
@@ -30,7 +27,7 @@ export function BundleView({ beats }: { beats: Beat[] }) {
   const { picks, toggle } = usePicks();
   const [project, setProject] = useState("");
   const [handle, setHandle] = useState("");
-  const [copied, setCopied] = useState<"phone" | "computer" | "failed" | null>(null);
+  const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   const saved = useRef("");
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
@@ -51,9 +48,15 @@ export function BundleView({ beats }: { beats: Beat[] }) {
     );
 
   const message = buildMessage(chosen, project);
+  // Nothing is picked during server rendering, so from here on this only runs in the browser.
+  const chat = chatLink();
 
-  /** Instagram links can't carry a message, so it goes to the clipboard for the artist to paste. */
-  async function openChat() {
+  /**
+   * Runs on the tap that also follows the link. Instagram links can't carry a message, so it goes to
+   * the clipboard for the artist to paste. Copying must not wait for anything: opening the link from
+   * code afterwards would lead to Instagram's website instead of the app.
+   */
+  function copyAndGo(e: React.MouseEvent) {
     const contact = handle.trim();
     const key = `${contact}\n${message}`;
     // Leaving a handle is optional. With one, JIGBA also gets the picks under Inquiries.
@@ -66,19 +69,19 @@ export function BundleView({ beats }: { beats: Beat[] }) {
       for (const b of chosen) if (b.id) form.append("beat_id", b.id);
       submitInquiry({ ok: false }, form).catch(() => {});
     }
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(onPhone() ? "phone" : "computer");
-    } catch {
-      // Stay here so the artist can copy it by hand; the link below opens the chat.
+    const box = messageRef.current;
+    box?.focus({ preventScroll: true });
+    box?.setSelectionRange(0, message.length);
+    if (document.execCommand("copy")) {
+      setCopied("yes");
+    } else if (navigator.clipboard) {
+      setCopied("yes");
+      navigator.clipboard.writeText(message).catch(() => setCopied("failed"));
+    } else {
+      // Stay here so the artist can copy it by hand.
+      e.preventDefault();
       setCopied("failed");
-      messageRef.current?.select();
-      return;
     }
-    const url = onPhone() ? CHAT : PROFILE;
-    const tab = window.open(url, "_blank");
-    if (tab) tab.opener = null;
-    else window.location.assign(url);
   }
 
   return (
@@ -179,30 +182,45 @@ export function BundleView({ beats }: { beats: Beat[] }) {
               className={`${field} resize-none bg-[var(--surface)] font-normal`}
             />
           </label>
-          <button type="button" onClick={openChat} className={primary}>
+          <a
+            href={chat.href}
+            target={chat.appProfile ? undefined : "_blank"}
+            rel="noopener"
+            onClick={copyAndGo}
+            className={primary}
+          >
             Copy message and open Instagram
-          </button>
+          </a>
           <p aria-live="polite" className="text-[var(--muted)]">
-            {(copied === "phone" || copied === "computer") && (
+            {copied === "yes" && (
               <span className="font-semibold text-[var(--text)]">
-                {copied === "phone"
+                {chat.appProfile
                   ? "Message copied. Paste it in the chat. "
                   : "Message copied. Press Message on the profile and paste it. "}
               </span>
             )}
-            {copied === "failed" ? (
+            {copied === "failed" &&
+              "Your browser didn't let us copy it. Copy the message above first. "}
+            {chat.appProfile ? (
               <>
-                Your browser didn&apos;t let us copy it. Copy the message above,
-                then send it to{" "}
-                <a href={PROFILE} className="underline underline-offset-4">
-                  @{CONTACT.instagram}
-                </a>
-                .
+                Chat didn&apos;t open?{" "}
+                <a
+                  href={chat.appProfile}
+                  className="underline underline-offset-4"
+                >
+                  Open @{CONTACT.instagram} in the app
+                </a>{" "}
+                and tap Message.
               </>
             ) : (
               <>
-                If the chat doesn&apos;t open, message{" "}
-                <a href={PROFILE} className="underline underline-offset-4">
+                You can also write to{" "}
+                <a
+                  href={PROFILE_URL}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-4"
+                >
                   @{CONTACT.instagram}
                 </a>
                 .

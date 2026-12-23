@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { CONTACT } from "@/lib/site";
+import { PROFILE_URL } from "@/lib/instagram";
 
 const link = "underline-offset-4 hover:underline";
 
@@ -11,7 +12,7 @@ export function SiteFooter() {
       <nav aria-label="Footer" className="flex flex-wrap gap-6 text-base">
         {CONTACT.instagram && (
           <a
-            href={`https://www.instagram.com/${CONTACT.instagram}/`}
+            href={PROFILE_URL}
             className={link}
           >
             @{CONTACT.instagram}
