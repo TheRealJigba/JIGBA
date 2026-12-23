@@ -1,9 +1,13 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { PickButton } from "@/components/bundle/PickButton";
 import { CoverImage } from "@/components/CoverImage";
 import { coverTheme } from "@/lib/covers";
 import { formatTime } from "@/lib/format";
+import type { Beat } from "@/lib/types";
 import { usePlayer } from "./PlayerProvider";
 import { PlayIcon } from "./PlayButton";
 import { Waveform } from "./Waveform";
@@ -40,6 +44,23 @@ function SkipButton({
   );
 }
 
+/** Adds the beat that is playing to the bundle. Private selections have their own way to pick. */
+function PlayerPick({ beat }: { beat: Beat }) {
+  const pathname = usePathname();
+  if (/^\/(s|admin)(\/|$)/.test(pathname)) return null;
+  return (
+    <>
+      <span className="mr-1 lg:hidden">
+        <PickButton beat={beat} outlined />
+      </span>
+      <PickButton
+        beat={beat}
+        className="hidden min-w-44 justify-center rounded border border-[var(--muted)] px-4 py-2.5 font-medium hover:border-[var(--text)] lg:flex"
+      />
+    </>
+  );
+}
+
 /** Persistent bottom player, in the colors of the beat's cover. Lives in the root layout, so it survives navigation. */
 export function PlayerBar() {
   const p = usePlayer();
@@ -54,8 +75,10 @@ export function PlayerBar() {
       className="bg-[var(--bg)] pb-[env(safe-area-inset-bottom)] text-[var(--text)]"
       style={coverTheme(beat)}
     >
-      <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 pt-2.5 pb-1.5 md:grid-cols-[48px_minmax(0,220px)_auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-5 md:py-3">
-        <CoverImage beat={beat} sizes="48px" />
+      <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 pt-2.5 pb-1.5 md:grid-cols-[48px_minmax(0,220px)_auto_minmax(0,1fr)] lg:grid-cols-[48px_minmax(0,220px)_auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-5 md:py-3">
+        <Link href={`/beats/${beat.slug}`} tabIndex={-1} aria-hidden="true">
+          <CoverImage beat={beat} sizes="48px" />
+        </Link>
         <div className="min-w-0">
           <Link
             href={`/beats/${beat.slug}`}
@@ -68,6 +91,9 @@ export function PlayerBar() {
           </p>
         </div>
         <div className="flex items-center gap-1">
+          <Suspense>
+            <PlayerPick beat={beat} />
+          </Suspense>
           <SkipButton
             label="Previous beat"
             onClick={p.previous}
@@ -98,7 +124,7 @@ export function PlayerBar() {
           </div>
           <span>{formatTime(duration)}</span>
         </div>
-        <label className="hidden items-center gap-2 md:flex">
+        <label className="hidden items-center gap-2 lg:flex">
           <span className="sr-only">Volume</span>
           <svg
             viewBox="0 0 24 24"

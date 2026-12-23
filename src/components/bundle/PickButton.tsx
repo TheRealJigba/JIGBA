@@ -25,10 +25,13 @@ function PickIcon({ on }: { on: boolean }) {
 export function PickButton({
   beat,
   className,
+  outlined,
 }: {
   beat: Beat;
   /** Given for the labelled version. */
   className?: string;
+  /** For the round button outside a cover. */
+  outlined?: boolean;
 }) {
   const { has, toggle } = usePicks();
   if (beat.status !== "available") return null;
@@ -39,7 +42,7 @@ export function PickButton({
         type="button"
         onClick={() => toggle(beat)}
         aria-pressed={on}
-        className={`flex items-center gap-2 ${className}`}
+        className={`items-center gap-2 ${className}`}
       >
         <PickIcon on={on} />
         {on ? "In your bundle" : "Add to bundle"}
@@ -56,7 +59,7 @@ export function PickButton({
       title={on ? "In your bundle" : "Add to bundle"}
       className={`grid h-11 w-11 place-items-center rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text)] ${
         on ? "bg-[var(--text)] text-[var(--bg)]" : "bg-[var(--bg)] text-[var(--text)]"
-      }`}
+      } ${outlined ? "border border-[var(--text)]" : ""}`}
     >
       <PickIcon on={on} />
     </button>

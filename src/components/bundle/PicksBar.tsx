@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LOCK_IT_IN } from "@/lib/site";
 import { usePicks } from "./PicksProvider";
 
 /** Only where beats are being chosen: not on the bundle page itself, the Studio or private pages. */
@@ -25,7 +26,7 @@ export function PicksBar() {
         <span className="block truncate text-sm opacity-75">
           {enough
             ? picks.map((p) => p.title).join(", ")
-            : "Add one more for a special bundle"}
+            : "Add more for a bundle"}
         </span>
       </p>
       <div className="flex shrink-0 items-center gap-4">
@@ -36,14 +37,18 @@ export function PicksBar() {
         >
           Clear
         </button>
-        {enough && (
-          <Link
-            href="/bundle"
-            className="rounded bg-[var(--accent)] px-4 py-2.5 font-semibold text-[var(--accent-ink)] hover:opacity-90"
-          >
-            Special bundle
-          </Link>
-        )}
+        <Link
+          href={enough ? "/bundle" : `/beats/${picks[0].slug}#${LOCK_IT_IN}`}
+          // On the beat's own page the link only scrolls, so the form is told to open.
+          onClick={
+            enough
+              ? undefined
+              : () => window.dispatchEvent(new Event(LOCK_IT_IN))
+          }
+          className="rounded bg-[var(--accent)] px-4 py-2.5 font-semibold text-[var(--accent-ink)] hover:opacity-90"
+        >
+          {enough ? "Special bundle" : "Get this beat"}
+        </Link>
       </div>
     </section>
   );

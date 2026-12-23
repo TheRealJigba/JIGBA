@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { InquiryForm } from "@/components/InquiryForm";
+import { LOCK_IT_IN } from "@/lib/site";
 
 /** The main button of a beat page. Opens the inquiry form in place, or right away from a #lock-it-in link. */
 export function LockItIn({
@@ -16,7 +17,10 @@ export function LockItIn({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (window.location.hash === "#lock-it-in") setOpen(true);
+    if (window.location.hash === `#${LOCK_IT_IN}`) setOpen(true);
+    const show = () => setOpen(true);
+    window.addEventListener(LOCK_IT_IN, show);
+    return () => window.removeEventListener(LOCK_IT_IN, show);
   }, []);
 
   useEffect(() => {

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import type { Beat } from "@/lib/types";
-import { CONTACT } from "@/lib/site";
+import { CONTACT, LOCK_IT_IN } from "@/lib/site";
 import { chatLink, PROFILE_URL } from "@/lib/instagram";
 import { submitInquiry } from "@/app/actions/inquiry";
 import { CoverImage } from "@/components/CoverImage";
@@ -131,13 +131,13 @@ export function BundleView({ beats }: { beats: Beat[] }) {
         <section>
           <p className="max-w-md text-lg">
             Add at least one more to talk about a bundle. If you only want this
-            one, you can lock it in from its page.
+            one, you can lock it in now.
           </p>
           <Link
-            href={`/beats/${chosen[0].slug}`}
-            className="mt-5 inline-block font-medium underline underline-offset-4"
+            href={`/beats/${chosen[0].slug}#${LOCK_IT_IN}`}
+            className={`mt-5 inline-block ${primary}`}
           >
-            Go to {chosen[0].title}
+            Get this beat
           </Link>
         </section>
       ) : (
