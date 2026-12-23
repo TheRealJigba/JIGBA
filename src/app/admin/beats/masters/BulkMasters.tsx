@@ -13,9 +13,13 @@ export interface MasterTarget {
   hasMaster: boolean;
 }
 
-/** The timestamp in a generator file name, e.g. 2026-12-22T16-00-31. Survives renamed spaces/underscores. */
-const stamp = (name: string) =>
-  name.match(/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}/)?.[0] ?? null;
+/**
+ * Match key for a file name: the timestamp in a generator file name
+ * (e.g. 2026-12-22T16-00-31), otherwise the name ignoring case, spaces and underscores.
+ */
+const matchKey = (name: string) =>
+  name.match(/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}/)?.[0] ??
+  name.toLowerCase().replace(/[\s_]+/g, " ").trim();
 
 export function BulkMasters({ targets }: { targets: MasterTarget[] }) {
   const router = useRouter();
@@ -27,11 +31,11 @@ export function BulkMasters({ targets }: { targets: MasterTarget[] }) {
     setBusy(true);
     setUnmatched([]);
     const byStamp = new Map(
-      targets.map((t) => [stamp(t.sourceFilename) ?? t.sourceFilename, t]),
+      targets.map((t) => [matchKey(t.sourceFilename), t]),
     );
     const misses: string[] = [];
     for (const file of files) {
-      const t = byStamp.get(stamp(file.name) ?? file.name);
+      const t = byStamp.get(matchKey(file.name));
       if (!t) {
         misses.push(file.name);
         continue;

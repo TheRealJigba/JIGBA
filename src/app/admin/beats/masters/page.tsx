@@ -34,7 +34,7 @@ export default function AdminBulkMasters() {
               <h1 className="font-display text-4xl">Upload masters</h1>
               <p className="max-w-2xl text-sm text-[var(--muted)]">
                 Pick the original WAV files. Each one is matched to its beat by
-                the date and time in its file name, then stored privately. Stems
+                the date and time in its file name (or the beat title), then stored privately. Stems
                 still go in each beat&apos;s Files section.
               </p>
               <BulkMasters targets={targets} />
