@@ -206,7 +206,7 @@ export function MicPanel({
   }
 
   const btn =
-    "rounded-full border border-[var(--line)] px-3 py-1 text-xs hover:border-[var(--accent)] disabled:opacity-50";
+    "rounded border border-[var(--line)] px-3 py-1 text-xs hover:border-[var(--accent)] disabled:opacity-50";
 
   if (!armed) {
     return (
@@ -226,7 +226,7 @@ export function MicPanel({
           <button
             type="button"
             onClick={() => void arm({ echoCancellation: echo })}
-            className="rounded-full bg-[var(--text)] px-4 py-2 text-sm font-medium text-[var(--bg)]"
+            className="rounded bg-[var(--text)] px-4 py-2 text-sm font-medium text-[var(--bg)]"
           >
             Enable mic
           </button>
@@ -239,7 +239,7 @@ export function MicPanel({
             No headphones (echo cancellation, lower quality)
           </label>
         </div>
-        {micError && <p className="text-sm text-red-400">{micError}</p>}
+        {micError && <p className="text-sm text-danger">{micError}</p>}
       </section>
     );
   }
@@ -260,11 +260,11 @@ export function MicPanel({
           aria-valuenow={level}
         >
           <div
-            className={`h-full ${level > 0.95 ? "bg-red-500" : "bg-[var(--accent)]"}`}
+            className={`h-full ${level > 0.95 ? "bg-danger" : "bg-[var(--accent)]"}`}
             style={{ width: `${Math.min(100, Math.sqrt(level) * 100)}%` }}
           />
         </div>
-        {level > 0.95 && <span className="text-xs text-red-400">Too loud</span>}
+        {level > 0.95 && <span className="text-xs text-danger">Too loud</span>}
         <button
           type="button"
           disabled={recording || testing !== null}
@@ -326,9 +326,9 @@ export function MicPanel({
               aria-pressed={store.route === r}
               disabled={recording || testing !== null}
               onClick={() => setRoute(r)}
-              className={`rounded-full border px-3 py-1 disabled:opacity-50 ${
+              className={`rounded border px-3 py-1 disabled:opacity-50 ${
                 store.route === r
-                  ? "border-[var(--accent)] text-[var(--accent)]"
+                  ? "border-[var(--accent)] text-[var(--accent-text)]"
                   : "border-[var(--line)] hover:border-[var(--muted)]"
               }`}
             >

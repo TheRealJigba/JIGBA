@@ -127,7 +127,7 @@ export function BeatEditor({ beat }: { beat: Record<string, any> }) {
         <div className="flex items-center gap-3 sm:col-span-4">
           <button
             disabled={pending}
-            className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
+            className="rounded bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
           >
             {pending ? "Saving…" : "Save"}
           </button>

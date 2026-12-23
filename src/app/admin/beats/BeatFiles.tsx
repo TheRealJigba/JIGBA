@@ -10,6 +10,7 @@ import {
 } from "../actions";
 import {
   MAX_BYTES,
+  prepareCover,
   preparePreview,
   uploadAsset,
   type Kind,
@@ -26,6 +27,7 @@ export interface AssetRow {
 const LABEL: Record<string, string> = {
   preview: "Preview MP3",
   peaks: "Waveform",
+  artwork: "Cover",
   master_wav: "Master WAV",
   stems_zip: "Stems",
   midi: "MIDI",
@@ -64,7 +66,8 @@ export function BeatFiles({
         durationSec = r.durationSec;
       } else {
         setStep(`Uploading ${LABEL[kind]}…`);
-        list = [await uploadAsset(beatId, kind, file, file.name)];
+        const body = kind === "artwork" ? await prepareCover(file) : file;
+        list = [await uploadAsset(beatId, kind, body, file.name)];
       }
       setStep("Saving…");
       const res = await registerAssets(beatId, list, { durationSec });
@@ -101,7 +104,7 @@ export function BeatFiles({
     label: string,
     accept: string,
   ) => (
-    <label className="cursor-pointer rounded-full border border-[var(--line)] px-3 py-1 text-xs hover:border-[var(--accent)]">
+    <label className="cursor-pointer rounded border border-[var(--line)] px-3 py-1 text-xs hover:border-[var(--accent)]">
       {label}
       <input
         type="file"
@@ -157,6 +160,11 @@ export function BeatFiles({
           ))}
       </ul>
       <div className="flex flex-wrap items-center gap-2">
+        {picker(
+          "artwork",
+          has("artwork") ? "Replace cover" : "Add cover",
+          "image/png,image/jpeg,image/webp",
+        )}
         {picker(
           "master_wav",
           has("master_wav") ? "Replace master WAV" : "Add master WAV",

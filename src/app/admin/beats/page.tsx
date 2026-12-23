@@ -18,13 +18,13 @@ export default function AdminBeats() {
                 <h1 className="font-display text-4xl">Beats</h1>
                 <Link
                   href="/admin/beats/masters"
-                  className="ml-auto rounded-full border border-[var(--line)] px-4 py-2 text-sm hover:border-[var(--accent)]"
+                  className="ml-auto rounded border border-[var(--line)] px-4 py-2 text-sm hover:border-[var(--accent)]"
                 >
                   Upload masters
                 </Link>
                 <Link
                   href="/admin/beats/new"
-                  className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)]"
+                  className="rounded bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)]"
                 >
                   New beat
                 </Link>

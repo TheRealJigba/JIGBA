@@ -9,7 +9,7 @@ export function AccountLink() {
   return (
     <Link
       href={user ? "/account" : "/account/login"}
-      className="hover:text-[var(--accent)]"
+      className="underline-offset-4 hover:underline"
     >
       {user ? "Account" : "Sign in"}
     </Link>

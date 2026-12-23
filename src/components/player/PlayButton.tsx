@@ -16,7 +16,16 @@ export function PlayIcon({ playing }: { playing: boolean }) {
   );
 }
 
-export function PlayButton({ beat, size = 44 }: { beat: Beat; size?: number }) {
+export function PlayButton({
+  beat,
+  queue,
+  size = 44,
+}: {
+  beat: Beat;
+  /** The list this beat is shown in, so the player can move on to the next one. */
+  queue?: Beat[];
+  size?: number;
+}) {
   const player = usePlayer();
   const isCurrent = player.current?.slug === beat.slug;
   const playing = isCurrent && player.isPlaying;
@@ -26,10 +35,10 @@ export function PlayButton({ beat, size = 44 }: { beat: Beat; size?: number }) {
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        player.toggle(beat);
+        player.toggle(beat, queue);
       }}
       aria-label={`${playing ? "Pause" : "Play"} ${beat.title}`}
-      className="grid shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      className="grid shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text)]"
       style={{ width: size, height: size }}
     >
       <PlayIcon playing={playing} />

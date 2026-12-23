@@ -33,16 +33,16 @@ export async function AdminShell({
         aria-label="Admin"
       >
         <span className="font-display text-2xl">Admin</span>
-        <Link href="/admin" className="hover:text-[var(--accent)]">
+        <Link href="/admin" className="hover:text-[var(--accent-text)]">
           Inquiries
         </Link>
-        <Link href="/admin/beats" className="hover:text-[var(--accent)]">
+        <Link href="/admin/beats" className="hover:text-[var(--accent-text)]">
           Beats
         </Link>
-        <Link href="/admin/collections" className="hover:text-[var(--accent)]">
+        <Link href="/admin/collections" className="hover:text-[var(--accent-text)]">
           Collections
         </Link>
-        <Link href="/admin/orders" className="hover:text-[var(--accent)]">
+        <Link href="/admin/orders" className="hover:text-[var(--accent-text)]">
           Sales
         </Link>
         <form action={signOut} className="ml-auto">

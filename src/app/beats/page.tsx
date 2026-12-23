@@ -17,8 +17,8 @@ async function CatalogWithParams({ searchParams }: { searchParams: PageProps<"/b
 
 export default function BeatsPage({ searchParams }: PageProps<"/beats">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display mb-8 text-5xl">Beats</h1>
+    <div className="px-5 pt-4">
+      <h1 className="font-display mb-6 text-7xl sm:text-9xl">Beats</h1>
       <Suspense fallback={<p className="text-[var(--muted)]">Loading catalog…</p>}>
         <CatalogWithParams searchParams={searchParams} />
       </Suspense>

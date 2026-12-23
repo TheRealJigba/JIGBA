@@ -434,7 +434,7 @@ export function Workspace({
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+          <p className="label text-[var(--accent-text)]">
             Studio · {LINE_LABEL[beat.line as BeatLine] ?? beat.line}
             {beat.bpm ? ` · ${beat.bpm} BPM` : ""}
             {beat.musicalKey ? ` · ${beat.musicalKey}` : ""}
@@ -445,13 +445,13 @@ export function Workspace({
             onChange={(e) =>
               updateProject({ title: e.target.value.slice(0, 80) })
             }
-            className="font-display mt-2 w-full bg-transparent text-4xl outline-none focus:text-[var(--accent)] sm:text-5xl"
+            className="font-display mt-2 w-full bg-transparent text-4xl outline-none focus:text-[var(--accent-text)] sm:text-5xl"
           />
           <p className="mt-1 text-sm text-[var(--muted)]">
             Beat:{" "}
             <Link
               href={`/beats/${beat.slug}`}
-              className="underline hover:text-[var(--accent)]"
+              className="underline hover:text-[var(--accent-text)]"
             >
               {beat.title}
             </Link>
@@ -460,7 +460,7 @@ export function Workspace({
         {status === "available" && (
           <Link
             href={`/beats/${beat.slug}#lock-it-in`}
-            className="rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)]"
+            className="rounded bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)]"
           >
             Lock it in
           </Link>
@@ -474,7 +474,7 @@ export function Workspace({
             {account.ready && (
               <Link
                 href={`/account/login?next=/studio/${projectId}`}
-                className="underline hover:text-[var(--accent)]"
+                className="underline hover:text-[var(--accent-text)]"
               >
                 Sign in to keep it on every device
               </Link>
@@ -534,7 +534,7 @@ export function Workspace({
                 type="button"
                 onClick={() => void togglePlay()}
                 disabled={busy !== null}
-                className="rounded-full border border-[var(--line)] px-5 py-2 text-sm hover:border-[var(--accent)] disabled:opacity-60"
+                className="rounded border border-[var(--line)] px-5 py-2 text-sm hover:border-[var(--accent)] disabled:opacity-60"
               >
                 {playing ? "Stop" : "Play"}
               </button>
@@ -542,10 +542,10 @@ export function Workspace({
                 type="button"
                 onClick={() => (recording ? void stopAll() : void record())}
                 disabled={!armed || busy !== null}
-                className={`rounded-full px-5 py-2 text-sm font-medium disabled:opacity-40 ${
+                className={`rounded px-5 py-2 text-sm font-medium disabled:opacity-40 ${
                   recording
-                    ? "bg-red-500 text-white"
-                    : "border border-red-500/70 text-red-300 hover:bg-red-500/10"
+                    ? "bg-danger text-[var(--bg)]"
+                    : "border border-danger text-danger hover:bg-danger/10"
                 }`}
               >
                 {recording ? "Stop recording" : "● Record"}
@@ -574,7 +574,7 @@ export function Workspace({
               </p>
             )}
             {recording && (
-              <p className="mt-3 text-sm text-red-300" role="status">
+              <p className="mt-3 text-sm text-danger" role="status">
                 Recording from{" "}
                 {formatTime(
                   Math.max(

@@ -87,7 +87,7 @@ export function NewOrder({ beats, inquiry }: Props) {
         <div className="flex items-center gap-3 sm:col-span-4">
           <button
             disabled={pending}
-            className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
+            className="rounded bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
           >
             {pending ? "Creating…" : "Create order"}
           </button>
@@ -96,7 +96,7 @@ export function NewOrder({ beats, inquiry }: Props) {
             paid once the money arrives.
           </span>
           {state.message && (
-            <span className="text-sm text-[var(--accent)]">
+            <span className="text-sm text-[var(--accent-text)]">
               {state.message}
             </span>
           )}

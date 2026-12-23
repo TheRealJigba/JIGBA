@@ -63,7 +63,7 @@ export function TakeRow({
             disabled={live}
             onChange={(e) => onChange({ name: e.target.value.slice(0, 60) })}
             aria-label="Take name"
-            className="w-full bg-transparent text-sm font-medium outline-none focus:text-[var(--accent)]"
+            className="w-full bg-transparent text-sm font-medium outline-none focus:text-[var(--accent-text)]"
           />
           <p className="font-mono text-[11px] text-[var(--muted)]">
             {live
@@ -169,7 +169,7 @@ export function TakeRow({
               <button
                 type="button"
                 onClick={onDelete}
-                className="text-red-400 underline"
+                className="text-danger underline"
               >
                 Delete take
               </button>

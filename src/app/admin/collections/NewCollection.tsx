@@ -47,7 +47,7 @@ export function NewCollection({
       </fieldset>
       <button
         disabled={pending}
-        className="self-start rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
+        className="self-start rounded bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
       >
         {pending ? "Creating…" : "Create link"}
       </button>
@@ -58,7 +58,7 @@ export function NewCollection({
             <CopyLink path={state.message} />
           </p>
         ) : (
-          <p className="text-sm text-[var(--accent)]">{state.message}</p>
+          <p className="text-sm text-[var(--accent-text)]">{state.message}</p>
         ))}
     </form>
   );

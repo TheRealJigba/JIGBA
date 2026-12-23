@@ -18,7 +18,7 @@ async function SharedCollection({ params }: { params: PageProps<"/s/[token]">["p
 
   return (
     <>
-      <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">Selected for you</p>
+      <p className="label text-[var(--accent-text)]">Selected for you</p>
       <h1 className="font-display mt-2 text-5xl">{rows[0].title}</h1>
       <p className="mt-3 max-w-xl text-[var(--muted)]">
         Play through them, check the ones you feel, and lock them in. Every beat is exclusive: one artist per beat.
@@ -30,7 +30,7 @@ async function SharedCollection({ params }: { params: PageProps<"/s/[token]">["p
 
 export default function SharedCollectionPage({ params }: PageProps<"/s/[token]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
+    <div className="px-5 py-12">
       <Suspense fallback={<p className="text-[var(--muted)]">Loading selection…</p>}>
         <SharedCollection params={params} />
       </Suspense>

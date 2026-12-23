@@ -72,7 +72,7 @@ async function Delivery({
   return (
     <div className="flex flex-col gap-10">
       <header>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+        <p className="label text-[var(--accent-text)]">
           Exclusive · Order #{o.number}
         </p>
         <h1 className="font-display mt-2 text-5xl">{o.beat_title} is yours.</h1>

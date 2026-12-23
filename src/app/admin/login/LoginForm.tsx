@@ -20,12 +20,12 @@ export function LoginForm({ next = "/admin" }: { next?: string }) {
       />
       <button
         disabled={pending}
-        className="rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
+        className="rounded bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] disabled:opacity-60"
       >
         {pending ? "Sending…" : "Email me a link"}
       </button>
       {state.message && (
-        <p className={`text-sm ${state.ok ? "" : "text-[var(--accent)]"}`}>
+        <p className={`text-sm ${state.ok ? "" : "text-[var(--accent-text)]"}`}>
           {state.message}
         </p>
       )}

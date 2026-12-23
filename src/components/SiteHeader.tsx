@@ -1,27 +1,28 @@
 import Link from "next/link";
 import { AccountLink } from "./account/AccountLink";
+import { Logo } from "./Logo";
+
+const link = "underline-offset-4 hover:underline";
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-[var(--line)]">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4" aria-label="Main">
-        <Link href="/" className="font-display text-2xl tracking-wide">
-          JIGBA
+    <header>
+      <nav
+        className="flex items-center justify-between gap-4 px-5 py-3"
+        aria-label="Main"
+      >
+        <Link href="/" className="site-logo">
+          <Logo className="h-12 w-auto sm:h-14" />
         </Link>
-        <ul className="flex items-center gap-6 text-sm">
+        <ul className="flex items-center gap-5 whitespace-nowrap text-base font-medium sm:gap-7">
           <li>
-            <Link href="/beats" className="hover:text-[var(--accent)]">
+            <Link href="/beats" className={link}>
               Beats
             </Link>
           </li>
           <li>
-            <Link href="/studio" className="hover:text-[var(--accent)]">
+            <Link href="/studio" className={link}>
               Studio
-            </Link>
-          </li>
-          <li>
-            <Link href="/design" className="hover:text-[var(--accent)]">
-              Design preview
             </Link>
           </li>
           <li>

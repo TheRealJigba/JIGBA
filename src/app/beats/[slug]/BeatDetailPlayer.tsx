@@ -6,23 +6,29 @@ import { PlayButton } from "@/components/player/PlayButton";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { Waveform } from "@/components/player/Waveform";
 
-export function BeatDetailPlayer({ beat }: { beat: Beat }) {
+export function BeatDetailPlayer({
+  beat,
+  queue,
+}: {
+  beat: Beat;
+  queue: Beat[];
+}) {
   const p = usePlayer();
   const isCurrent = p.current?.slug === beat.slug;
   const duration = isCurrent ? p.duration || beat.durationSec : beat.durationSec;
   return (
-    <div className="flex items-center gap-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
-      <PlayButton beat={beat} size={56} />
+    <div className="flex items-center gap-4 sm:gap-6">
+      <PlayButton beat={beat} queue={queue} size={72} />
       <div className="min-w-0 flex-1">
         <Waveform
           peaksUrl={beat.peaksUrl}
           progress={isCurrent ? p.currentTime / duration : null}
           onSeek={isCurrent ? (f) => p.seek(f * duration) : undefined}
-          height={64}
+          height={88}
           bars={140}
           label={`Waveform of ${beat.title}`}
         />
-        <div className="mt-1 flex justify-between font-mono text-xs tabular-nums text-[var(--muted)]">
+        <div className="mt-2 flex justify-between font-mono">
           <span>{formatTime(isCurrent ? p.currentTime : 0)}</span>
           <span>{formatTime(duration)}</span>
         </div>

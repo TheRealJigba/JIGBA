@@ -86,7 +86,7 @@ export function StudioHome() {
         <h2 className="font-display text-3xl">Your projects</h2>
         <Link
           href="/beats"
-          className="text-sm underline hover:text-[var(--accent)]"
+          className="text-sm underline hover:text-[var(--accent-text)]"
         >
           Pick a beat
         </Link>
@@ -104,7 +104,7 @@ export function StudioHome() {
               className="flex flex-wrap items-center gap-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4"
             >
               <Link href={`/studio/${p.id}`} className="min-w-0 flex-1">
-                <span className="block font-medium hover:text-[var(--accent)]">
+                <span className="block font-medium hover:text-[var(--accent-text)]">
                   {p.title}
                 </span>
                 <span className="font-mono text-xs text-[var(--muted)]">
@@ -123,7 +123,7 @@ export function StudioHome() {
                     : "Delete project and its takes?"}
                   <button
                     type="button"
-                    className="text-red-400 underline"
+                    className="text-danger underline"
                     onClick={async () => {
                       if (user && p.ownerId === user.id)
                         await deleteRemoteProject(p.id);

@@ -130,9 +130,9 @@ async function Orders({
                           {usd(o.price_usd)}
                         </p>
                         <span
-                          className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                          className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
                             o.status === "paid"
-                              ? "border-[var(--accent)] text-[var(--accent)]"
+                              ? "border-[var(--accent)] text-[var(--accent-text)]"
                               : "border-[var(--line)] text-[var(--muted)]"
                           }`}
                         >
