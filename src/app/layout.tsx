@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   description: "Hip-hop production for independent artists. Every beat sold once.",
   openGraph: { siteName: "JIGBA", type: "website" },
   twitter: { card: "summary_large_image" },
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
