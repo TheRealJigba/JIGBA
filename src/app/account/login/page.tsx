@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { InAppNotice } from "@/components/InAppBrowser";
 import { ArtistLogin } from "./ArtistLogin";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -12,6 +13,7 @@ export default function AccountLoginPage() {
         Optional. An account keeps your Studio projects, takes and saved beats
         on every device. We email you a one-time link, no password.
       </p>
+      <InAppNotice reason="signin" path="/account/login" />
       <Suspense fallback={null}>
         <ArtistLogin />
       </Suspense>
