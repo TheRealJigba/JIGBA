@@ -66,7 +66,7 @@ body:has(.home-hero:not([style*="display: none"])) .site-logo {
 
 /* The moving strip under the menu. It holds still under the pointer, and for reduced motion. */
 .ticker-track {
-  animation: ticker 60s linear infinite;
+  animation: ticker 36s linear infinite;
 }
 .ticker:hover .ticker-track {
   animation-play-state: paused;

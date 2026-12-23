@@ -9,4 +9,10 @@ export const CONTACT: { instagram?: string; email?: string } = {
 };
 
 /** Text of the moving strip on the home page, in the producer's words. No prices here. */
-export const TICKER = ["Exclusive beats", "Special bundle", "WAV + stems"];
+export const TICKER = [
+  "Exclusive beats",
+  "Drumless",
+  "Grimy soulful",
+  "West Coast luxury",
+  "Special bundle",
+];
