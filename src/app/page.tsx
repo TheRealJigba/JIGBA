@@ -3,6 +3,9 @@ import Link from "next/link";
 import { getBeats } from "@/lib/catalog";
 import { BeatShelf } from "@/components/BeatCard";
 import { Logo } from "@/components/Logo";
+import { Ticker } from "@/components/Ticker";
+import { formatPrice } from "@/lib/format";
+import { TICKER } from "@/lib/site";
 
 const SHELF = 8;
 const more = "text-base font-medium underline underline-offset-4";
@@ -15,13 +18,18 @@ export default async function Home() {
   const westCoast = latest.filter((b) => b.line === "luxury-west-coast");
   const soulful = latest.filter((b) => b.line === "soulful-drumless");
 
+  const prices = new Set(latest.map(formatPrice));
+  const price = prices.size === 1 ? [...prices][0] : null;
+
   return (
     <>
+      <Ticker items={price ? [...TICKER, `${price} each`] : TICKER} />
+
       {/* Laid out like the producer's own poster: flat lettering, the whole portrait with room
           around it, small wide-set text at the sides. Nothing overlaps the face or the name. */}
-      <section className="home-hero relative overflow-hidden border-b border-[var(--text)] max-lg:border-0 lg:h-[calc(100svh-80px)] lg:min-h-[640px]">
-        <div className="px-5 pt-3 lg:absolute lg:left-0 lg:top-0 lg:pt-6">
-          <Logo className="h-auto w-full lg:w-[min(45vw,max(480px,calc(149svh-620px)))]" />
+      <section className="home-hero relative overflow-hidden border-b border-[var(--text)] max-lg:border-0 lg:h-[calc(100svh-124px)] lg:min-h-[640px]">
+        <div className="px-5 pt-5 lg:absolute lg:left-0 lg:top-0 lg:pt-6">
+          <Logo className="h-auto w-full lg:w-[min(45vw,max(480px,calc(149svh-685px)))]" />
         </div>
         <div className="label flex justify-between px-5 pt-5 leading-[1.35] lg:absolute lg:left-[53vw] lg:right-0 lg:top-0 lg:pl-0 lg:pt-6">
           <p>
