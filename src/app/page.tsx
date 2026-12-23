@@ -40,7 +40,7 @@ export default async function Home() {
           </p>
         </div>
         <Image
-          src="/producer.webp"
+          src="/producer-snow.webp"
           alt="JIGBA, leaning forward and looking at the camera"
           width={848}
           height={735}
