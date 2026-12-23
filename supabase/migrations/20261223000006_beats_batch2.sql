@@ -1,0 +1,18 @@
+-- Second batch of 14 beats (one kept as draft) + internal source filename for master matching.
+alter table public.beats add column if not exists source_filename text check (length(source_filename) <= 300);
+comment on column public.beats.source_filename is 'Original upload filename, internal: used to match private masters. Not granted to anon.';
+insert into public.beats (slug,title,line,bpm,musical_key,metadata_estimated,status,price_display,price_usd,duration_sec,position,published_at,source_filename,rights_notes) values
+('sunset-cadillac','Sunset Cadillac','luxury-west-coast',72,null,true,'available','fixed',125,142.1,13,now(),'Create Suno-2026-12-22T16-00-31-133Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('velvet-lowrider','Velvet Lowrider','luxury-west-coast',71,'Eb major',true,'available','fixed',125,157.5,14,now(),'Create Suno-2026-12-22T16-49-34-351Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('boulevard-bounce','Boulevard Bounce','luxury-west-coast',94,'F minor',true,'available','fixed',125,156.5,15,now(),'Create Suno-2026-12-22T17-26-35-110Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('palm-shade-swing','Palm Shade Swing','luxury-west-coast',92,'Eb minor',true,'available','fixed',125,158.6,16,now(),'Estudio Suno-2026-12-22T17-55-13-136Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('golden-coast-strut','Golden Coast Strut','luxury-west-coast',93,null,true,'available','fixed',125,158.9,17,now(),'Estudio Suno-2026-12-22T18-26-18-191Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('chrome-rims','Chrome Rims','luxury-west-coast',94,'C minor',true,'available','fixed',125,96.9,18,now(),'Suno Studio-2026-12-22T18-16-17-584Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('midnight-hymn','Midnight Hymn','soulful-drumless',74,'A minor',true,'available','fixed',125,230.4,19,now(),'Create Suno-2026-12-22T15-54-37-713Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('faded-letters','Faded Letters','soulful-drumless',75,'D minor',true,'available','fixed',125,77.5,20,now(),'Create Suno-2026-12-22T16-51-25-510Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('window-light','Window Light','soulful-drumless',100,'D major',true,'available','fixed',125,142.7,21,now(),'Create Suno-2026-12-22T16-54-41-040Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('smoke-room-soul','Smoke Room Soul','soulful-drumless',72,'C minor',true,'available','fixed',125,181.4,22,now(),'Create Suno-2026-12-22T17-07-31-033Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('brick-and-organ','Brick & Organ','soulful-drumless',85,'C minor',true,'available','fixed',125,148.9,23,now(),'Create Suno-2026-12-22T17-21-00-159Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('last-train-home','Last Train Home','soulful-drumless',89,'F# minor',true,'available','fixed',125,176.4,24,now(),'Suno Studio-2026-12-23T16-44-02-115Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('cold-cathedral','Cold Cathedral','soulful-drumless',77,'F# minor',true,'available','fixed',125,163.6,25,now(),'Suno Studio-2026-12-23T17-04-19-205Z.wav','Batch 2026-12-23. Rights declaration for this batch pending.'),
+('cold-cathedral-alt-version','Cold Cathedral (alt version)','soulful-drumless',77,'F# minor',true,'draft','fixed',125,163.2,26,null,'Create Suno-2026-12-22T16-08-22-092Z.wav','Batch 2026-12-23. Rights declaration for this batch pending. Alternate version of Cold Cathedral (same progression); kept as draft.');

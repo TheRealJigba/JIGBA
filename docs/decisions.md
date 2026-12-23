@@ -83,3 +83,11 @@
 - Al marcar "paid": el beat pasa a vendido (no se puede pagar dos veces el mismo beat), la consulta pasa a "won" y se generan links firmados de 30 días a los archivos privados del beat (WAV, stems, MIDI). El artista recibe `/d/<token>` con sus descargas y recibo imprimible. Los links se pueden renovar.
 - Se entrega WAV + stems: hay que subirlos en Beats → Files de cada beat.
 - Contrato: pendiente (se redacta aparte); el recibo dice que los términos están en el acuerdo que manda JIGBA.
+
+## Beats batch 2 (2026-12-23)
+
+- 16 WAVs received; 3 were byte-identical copies, and two (16-08-22 and 17-04-19) are versions of the same beat. 13 published as available at USD 125; the alternate version is kept as a draft for JIGBA to decide.
+- BPM, key and line are auto-detected (`metadata_estimated = true`). Keys left empty where two methods disagreed on the tonic or mode.
+- Untagged 128 kbps previews and peaks ship in `public/audio` like batch 1. Masters stay out of git.
+- `beats.source_filename` (internal, not granted to anon) keeps the original file name; Admin → Beats → Upload masters matches WAVs to beats by the timestamp in the name.
+- Rights declaration for this batch is pending (`rights_notes`).
