@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import type { Beat } from "@/lib/types";
-import { formatPrice } from "@/lib/format";
 import { PlayButton } from "./player/PlayButton";
 import { CoverImage } from "./CoverImage";
 import { FavoriteButton } from "./account/FavoriteButton";
@@ -54,12 +53,7 @@ export function BeatCard({
             {details}
           </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end">
-          <p className="font-mono font-medium sm:text-lg">
-            {beat.status === "available" && formatPrice(beat)}
-          </p>
-          <FavoriteButton beatId={beat.id} title={beat.title} />
-        </div>
+        <FavoriteButton beatId={beat.id} title={beat.title} />
       </div>
     </article>
   );

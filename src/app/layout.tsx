@@ -14,7 +14,7 @@ const sans = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"] })
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "JIGBA — Exclusive hip-hop productions", template: "%s · JIGBA" },
-  description: "Hip-hop production for independent artists. One artist per beat.",
+  description: "Hip-hop production for independent artists. Every beat sold once.",
   openGraph: { siteName: "JIGBA", type: "website" },
   twitter: { card: "summary_large_image" },
   robots: { index: false, follow: false },

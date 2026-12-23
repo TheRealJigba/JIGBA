@@ -4,7 +4,6 @@ import { getBeats } from "@/lib/catalog";
 import { BeatShelf } from "@/components/BeatCard";
 import { Logo } from "@/components/Logo";
 import { Ticker } from "@/components/Ticker";
-import { formatPrice } from "@/lib/format";
 import { TICKER } from "@/lib/site";
 
 const SHELF = 8;
@@ -18,12 +17,9 @@ export default async function Home() {
   const westCoast = latest.filter((b) => b.line === "luxury-west-coast");
   const soulful = latest.filter((b) => b.line === "soulful-drumless");
 
-  const prices = new Set(latest.map(formatPrice));
-  const price = prices.size === 1 ? [...prices][0] : null;
-
   return (
     <>
-      <Ticker items={price ? [...TICKER, `${price} each`] : TICKER} />
+      <Ticker items={TICKER} />
 
       {/* Laid out like the producer's own poster: flat lettering, the whole portrait with room
           around it, small wide-set text at the sides. Nothing overlaps the face or the name. */}
@@ -58,9 +54,9 @@ export default async function Home() {
         />
         <div className="flex flex-col items-start gap-5 px-5 pt-6 lg:absolute lg:bottom-10 lg:left-0 lg:pt-0">
           <h1 className="font-display text-[17vw] sm:text-8xl lg:text-[62px]">
-            One artist
+            Every beat
             <br />
-            per beat.
+            sold once.
           </h1>
           <Link
             href="/beats"
