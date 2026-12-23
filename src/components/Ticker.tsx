@@ -1,5 +1,5 @@
 /** Times the list is written out per half, so one half is wider than any screen. */
-const REPEATS = 6;
+const REPEATS = 4;
 
 /** Black strip with short facts sliding by. The text itself lives in src/lib/site.ts. */
 export function Ticker({ items }: { items: string[] }) {
