@@ -23,9 +23,9 @@ export default async function Home() {
 
       {/* Laid out like the producer's own poster: flat lettering, the whole portrait with room
           around it, small wide-set text at the sides. Nothing overlaps the face or the name. */}
-      <section className="home-hero relative overflow-hidden border-b border-[var(--text)] max-lg:border-0 lg:h-[calc(100svh-124px)] lg:min-h-[640px]">
+      <section className="home-hero relative overflow-hidden border-b border-[var(--text)] max-lg:border-0 lg:h-[calc(100svh-132px)] lg:min-h-[640px]">
         <div className="px-5 pt-5 lg:absolute lg:left-0 lg:top-0 lg:pt-6">
-          <Logo className="h-auto w-full lg:w-[min(45vw,max(480px,calc(149svh-685px)))]" />
+          <Logo className="mx-auto h-auto w-[76vw] max-w-[420px] lg:mx-0 lg:w-[max(320px,calc(94svh-431px))] lg:max-w-[45vw]" />
         </div>
         <div className="label flex justify-between px-5 pt-5 leading-[1.35] lg:absolute lg:left-[53vw] lg:right-0 lg:top-0 lg:pl-0 lg:pt-6">
           <p>

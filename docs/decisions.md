@@ -105,6 +105,7 @@
 - Cada beat tiene portada cuadrada y dos colores (`src/lib/covers.ts`) que tiñen su página y el reproductor. Una portada subida en Admin → Beats → Files reemplaza a la de `public/beat-covers`; los colores siguen saliendo del código.
 - Los 25 beats tienen portada abstracta y vintage, mezclando cuatro técnicas que aprobó JIGBA (23/12): líneas ópticas, papel rasgado, fotocopia gastada y grabado. Cualquiera se puede reemplazar desde el admin.
 - Portada elegida por JIGBA (23/12), como su afiche: logo plano, foto entera y nada encimado. La versión anterior, con el logo gastado detrás de la cabeza, no le gustó. El logo es "The Real Jigba", que JIGBA mandó y prefirió a BYJIGBA; `src/components/Logo.tsx` lo redibuja en vectores, con la alineación y el espaciado corregidos (versión 1, elegida por JIGBA).
+- JIGBA mandó después una versión más cuadrada del logo (23/12), que reemplaza a la anterior. Al redibujarla se unió la barra con el pie de la E de THE, se igualó la altura de THE y JIGBA, y JIGBA bajó un poco para que se lea la L de REAL.
 - `public/producer-snow.webp` es el retrato que mandó JIGBA, con el fondo blanco recortado.
 - La franja negra que se desliza en la portada saca el texto de `TICKER` en `src/lib/site.ts`. Lo escribió JIGBA (23/12).
 - El precio se ve solo en la página de cada beat, junto al botón de compra (JIGBA, 23/12): ni en las tarjetas, ni en el reproductor, ni en la portada.

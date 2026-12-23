@@ -12,7 +12,7 @@ export function SiteHeader() {
         aria-label="Main"
       >
         <Link href="/" className="site-logo">
-          <Logo className="h-12 w-auto sm:h-14" />
+          <Logo className="h-14 w-auto sm:h-16" />
         </Link>
         <ul className="flex items-center gap-5 whitespace-nowrap text-base font-medium sm:gap-7">
           <li>
