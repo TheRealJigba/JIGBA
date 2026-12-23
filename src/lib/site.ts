@@ -12,7 +12,7 @@ export const CONTACT: { instagram?: string; email?: string } = {
 export const TICKER = [
   "Exclusive beats",
   "Drumless",
-  "Grimy soulful",
+  "Grimmy soulful", // spelled with two Ms on purpose (JIGBA)
   "West Coast luxury",
   "Special bundle",
 ];
