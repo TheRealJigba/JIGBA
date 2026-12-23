@@ -76,9 +76,15 @@ export function PlayerBar() {
       style={coverTheme(beat)}
     >
       <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 pt-2.5 pb-1.5 md:grid-cols-[48px_minmax(0,220px)_auto_minmax(0,1fr)] lg:grid-cols-[48px_minmax(0,220px)_auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-5 md:py-3">
-        <Link href={`/beats/${beat.slug}`} tabIndex={-1} aria-hidden="true">
+        {/* Same as the play button, which is the one keyboards and screen readers get. */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => p.toggle(beat, p.queue)}
+        >
           <CoverImage beat={beat} sizes="48px" />
-        </Link>
+        </button>
         <div className="min-w-0">
           <Link
             href={`/beats/${beat.slug}`}
