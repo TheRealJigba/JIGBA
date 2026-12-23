@@ -32,7 +32,7 @@ src/components/          BeatCard, Catalog, CoverImage, header, footer
 src/components/player/   PlayerProvider, PlayerBar, PlayButton, Waveform
 src/lib/covers.ts        cover file and colors of each beat
 src/lib/site.ts          site address and public contact
-public/covers/           default covers; one uploaded in Admin > Beats > Files wins
+public/beat-covers/           default covers; one uploaded in Admin > Beats > Files wins
 supabase/migrations/     database schema
 docs/decisions.md        decision log
 ```

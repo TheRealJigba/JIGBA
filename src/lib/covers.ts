@@ -7,7 +7,7 @@ interface CoverColors {
   accent: string;
 }
 
-/** Beats with a cover in public/covers, and the colors their page and player use. */
+/** Beats with a cover in public/beat-covers, and the colors their page and player use. */
 const COVERS: Record<string, CoverColors> = {
   "hypnotic-luxury": { bg: "#241229", accent: "#f4b35e" },
   "guitar-rhythm": { bg: "#2b1a18", accent: "#f0a35a" },
@@ -15,7 +15,7 @@ const COVERS: Record<string, CoverColors> = {
   "sunset-cadillac": { bg: "#3a1522", accent: "#f3c25b" },
   "velvet-lowrider": { bg: "#1b0f30", accent: "#f08aa0" },
   "palm-shade-swing": { bg: "#123634", accent: "#f5dfa6" },
-  "boulevard-bounce": { bg: "#2a1c28", accent: "#f3cf8a" },
+  "boulevard-bounce": { bg: "#2a1838", accent: "#f3cf8a" },
   "golden-coast-strut": { bg: "#12313e", accent: "#f2be5a" },
   "chrome-rims": { bg: "#0d1526", accent: "#ff8a72" },
   "cinematic-grandeur": { bg: "#16252d", accent: "#e6c88c" },
@@ -45,7 +45,7 @@ const DEFAULT_COLORS: Record<BeatLine, CoverColors> = {
 export function coverUrl(beat: Beat): string | undefined {
   return (
     beat.artworkUrl ??
-    (beat.slug in COVERS ? `/covers/${beat.slug}.jpg` : undefined)
+    (beat.slug in COVERS ? `/beat-covers/${beat.slug}.jpg` : undefined)
   );
 }
 

@@ -102,8 +102,8 @@
 ## Diseño claro y portadas (2026-12-23)
 
 - Dirección elegida por JIGBA: fondo claro ("B · Claro"), con el naranja `#ff5b14`, la tipografía alta y condensada (Anton) y el retrato de su propio póster. Reemplaza a "Late Session"; se borró `/design`.
-- Cada beat tiene portada cuadrada y dos colores (`src/lib/covers.ts`) que tiñen su página y el reproductor. Una portada subida en Admin → Beats → Files reemplaza a la de `public/covers`; los colores siguen saliendo del código.
-- Las portadas de paisajes de `public/covers` son provisorias: JIGBA las quiere más abstractas, raras y vintage. Hypnotic Luxury, Sunset Cadillac, Gritty Blues y Cold Cathedral ya prueban cuatro direcciones nuevas.
+- Cada beat tiene portada cuadrada y dos colores (`src/lib/covers.ts`) que tiñen su página y el reproductor. Una portada subida en Admin → Beats → Files reemplaza a la de `public/beat-covers`; los colores siguen saliendo del código.
+- Los 25 beats tienen portada abstracta y vintage, mezclando cuatro técnicas que aprobó JIGBA (23/12): líneas ópticas, papel rasgado, fotocopia gastada y grabado. Cualquiera se puede reemplazar desde el admin.
 - Logo de JIGBA (23/12): la versión gastada con sombra (`public/logo-worn.webp`) va grande en la portada; la plana (`src/components/Logo.tsx`, redibujada en vectores a partir de su imagen) va en el menú, el pie y el ícono. Los textos del arte original no van dentro de la imagen.
 - `public/jigba.webp` es el retrato que mandó JIGBA, con el fondo blanco recortado.
 - Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
