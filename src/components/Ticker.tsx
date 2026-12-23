@@ -1,5 +1,5 @@
 /** Times the list is written out per half, so one half is wider than any screen. */
-const REPEATS = 4;
+const REPEATS = 6;
 
 /** Black strip with short facts sliding by. The text itself lives in src/lib/site.ts. */
 export function Ticker({ items }: { items: string[] }) {
@@ -14,8 +14,9 @@ export function Ticker({ items }: { items: string[] }) {
         className="ticker-track flex shrink-0 whitespace-nowrap text-base font-medium uppercase lg:text-xl"
       >
         {[...half, ...half].map((item, i) => (
-          <span key={i} className="pl-5 lg:pl-7">
+          <span key={i}>
             {item}
+            <span className="px-3 lg:px-4">·</span>
           </span>
         ))}
       </div>

@@ -21,7 +21,7 @@ async function SharedCollection({ params }: { params: PageProps<"/s/[token]">["p
       <p className="label text-[var(--accent-text)]">Selected for you</p>
       <h1 className="font-display mt-2 text-5xl">{rows[0].title}</h1>
       <p className="mt-3 max-w-xl text-[var(--muted)]">
-        Play through them, check the ones you feel, and lock them in. Every beat is exclusive: one artist per beat.
+        Play through them, check the ones you feel, and lock them in. Every beat is exclusive and sold once.
       </p>
       <CollectionPicks beats={beats} collectionId={rows[0].collection_id} />
     </>

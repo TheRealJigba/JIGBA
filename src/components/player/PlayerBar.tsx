@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CoverImage } from "@/components/CoverImage";
 import { coverTheme } from "@/lib/covers";
-import { formatPrice, formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 import { usePlayer } from "./PlayerProvider";
 import { PlayIcon } from "./PlayButton";
 import { Waveform } from "./Waveform";
@@ -47,9 +47,6 @@ export function PlayerBar() {
   const beat = p.current;
   const duration = p.duration || beat.durationSec;
   const progress = duration ? p.currentTime / duration : 0;
-  const details = [beat.bpm && `${beat.bpm} BPM`, formatPrice(beat)]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <section
@@ -67,7 +64,7 @@ export function PlayerBar() {
             {beat.title}
           </Link>
           <p className="truncate font-mono text-sm text-[var(--muted)]">
-            {details}
+            {beat.bpm && `${beat.bpm} BPM`}
           </p>
         </div>
         <div className="flex items-center gap-1">
