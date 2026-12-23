@@ -105,6 +105,6 @@
 - Cada beat tiene portada cuadrada y dos colores (`src/lib/covers.ts`) que tiñen su página y el reproductor. Una portada subida en Admin → Beats → Files reemplaza a la de `public/beat-covers`; los colores siguen saliendo del código.
 - Los 25 beats tienen portada abstracta y vintage, mezclando cuatro técnicas que aprobó JIGBA (23/12): líneas ópticas, papel rasgado, fotocopia gastada y grabado. Cualquiera se puede reemplazar desde el admin.
 - Portada elegida por JIGBA (23/12), como su afiche: logo plano, foto entera y nada encimado. La versión anterior, con el logo gastado detrás de la cabeza, no le gustó. El logo es "The Real Jigba", que JIGBA mandó y prefirió a BYJIGBA; `src/components/Logo.tsx` lo redibuja en vectores, con la alineación y el espaciado corregidos (versión 1, elegida por JIGBA).
-- `public/producer.webp` es el retrato que mandó JIGBA, con el fondo blanco recortado.
+- `public/producer-snow.webp` es el retrato que mandó JIGBA, con el fondo blanco recortado.
 - Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
 - El sitio sigue con `noindex` hasta el lanzamiento.
