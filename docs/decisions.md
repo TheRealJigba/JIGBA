@@ -113,3 +113,4 @@
 - "One artist per beat" se cambió por "Every beat sold once": a JIGBA le pareció que se podía entender como que cada artista puede elegir un solo beat.
 - Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
 - El sitio sigue con `noindex` hasta el lanzamiento.
+- Reproductor con acción (JIGBA, 23/12): el "+" del reproductor suma al bundle el beat que suena, con un toque y sin entrar a su página. Con un solo beat elegido, "Get this beat" abre directo el formulario de compra de ese beat; con más de uno, "Special bundle". Las tarjetas dicen "Get this beat" porque nada indicaba que la portada lleva a comprarlo. Los precios siguen solo en la página del beat.

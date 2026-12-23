@@ -16,3 +16,6 @@ export const TICKER = [
   { text: "West Coast luxury" },
   { text: "Special bundle", href: "/bundle" },
 ];
+
+/** Anchor on a beat's page that opens the form to buy it. Also the name of the event that opens it. */
+export const LOCK_IT_IN = "lock-it-in";

@@ -25,6 +25,9 @@ export function BeatCard({
   const details = [beat.bpm && `${beat.bpm} BPM`, beat.musicalKey]
     .filter(Boolean)
     .join(" · ");
+  // Says what the cover leads to; nothing on it does.
+  const action =
+    pickable && beat.status === "available" ? "Get this beat" : "View beat";
 
   return (
     <article className="min-w-0">
@@ -61,6 +64,13 @@ export function BeatCard({
           <p className="mt-1 font-mono text-sm text-[var(--muted)]">
             {details}
           </p>
+          <Link
+            href={`/beats/${beat.slug}`}
+            aria-label={`${action}: ${beat.title}`}
+            className="mt-1 inline-block py-1 text-sm font-semibold underline underline-offset-4 hover:text-[var(--accent-text)]"
+          >
+            {action}
+          </Link>
         </div>
         <FavoriteButton beatId={beat.id} title={beat.title} />
       </div>

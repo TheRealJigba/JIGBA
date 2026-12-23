@@ -111,7 +111,7 @@ export default async function BeatPage({ params }: PageProps<"/beats/[slug]">) {
             />
             <PickButton
               beat={beat}
-              className="rounded border border-[var(--muted)] px-6 py-[15px] text-lg font-medium hover:border-[var(--text)]"
+              className="flex rounded border border-[var(--muted)] px-6 py-[15px] text-lg font-medium hover:border-[var(--text)]"
             />
             <FavoriteButton beatId={beat.id} title={beat.title} size={26} />
           </div>
