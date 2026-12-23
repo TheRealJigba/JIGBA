@@ -1,6 +1,9 @@
-/** Public address of the site, used for absolute links in share previews. */
+/** Public address of the site, used for absolute links in share previews, the sitemap and redirects. */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://jigba.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://therealjigba.com";
+
+/** The old address. Every request to it is sent on to SITE_URL. */
+export const OLD_HOST = "jigba.vercel.app";
 
 /** Contact details shown in the footer. Anything left undefined is hidden. */
 export const CONTACT: { instagram?: string; email?: string } = {
