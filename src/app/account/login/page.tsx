@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { InAppNotice } from "@/components/InAppBrowser";
 import { ArtistLogin } from "./ArtistLogin";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default function AccountLoginPage() {
   return (
