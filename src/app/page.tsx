@@ -24,28 +24,31 @@ export default async function Home() {
   return (
     <>
       <section className="overflow-hidden">
-        {/* The wordmark stands behind the portrait, as on the producer's poster. Everything here
-            is sized in em, so the two scale together and leave room for the band below. */}
-        <div className="relative isolate text-[52vw] sm:text-[min(44vw,52svh)]">
-          <p
-            aria-hidden="true"
-            className="font-display flex justify-center leading-[1.1] tracking-[-0.015em] text-[var(--accent)]"
-          >
-            JIGBA
-          </p>
+        {/* The producer's own lettering, with the portrait in front. Everything here is sized in
+            em (1em = the width of the lettering), so the two scale together. */}
+        <div className="relative isolate pt-2 text-[92vw] leading-none sm:text-[min(88vw,104svh)]">
           <Image
-            src="/portrait.webp"
-            alt="JIGBA, looking down"
-            width={1014}
-            height={688}
-            sizes="(min-width: 640px) 50vw, 100vw"
+            src="/logo-worn.webp"
+            alt="BYJIGBA"
+            width={1812}
+            height={872}
+            sizes="(min-width: 640px) 88vw, 92vw"
             preload
-            className="relative mx-auto -mt-[0.53em] block w-[1.77em] max-w-none sm:-mt-[0.62em] sm:w-[1.12em]"
+            className="mx-auto block w-[1em] max-w-none"
+          />
+          <Image
+            src="/jigba.webp"
+            alt="JIGBA, looking at the camera"
+            width={700}
+            height={608}
+            sizes="(min-width: 640px) 45vw, 64vw"
+            preload
+            className="relative mx-auto -mt-[0.2em] block w-[0.62em] max-w-none sm:-mt-[0.24em] sm:-mb-[0.1em] sm:w-[0.5em]"
           />
         </div>
-        <div className="flex flex-col gap-9 bg-[var(--text)] px-5 py-8 text-[var(--bg)] lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <div className="relative flex flex-col gap-9 bg-[var(--text)] px-5 py-8 text-[var(--bg)] lg:flex-row lg:items-center lg:justify-between lg:gap-12">
           <div className="lg:shrink-0">
-            <p className="label">Exclusive productions</p>
+            <p className="label">Producer, engineer, mentor</p>
             <h1 className="font-display mt-4 text-[17vw] leading-[0.98] sm:text-[clamp(4rem,6.4vw,8rem)]">
               One artist
               <br />
