@@ -194,14 +194,20 @@ export function BundleView({ beats }: { beats: Beat[] }) {
           <p aria-live="polite" className="text-[var(--muted)]">
             {copied === "yes" && (
               <span className="font-semibold text-[var(--text)]">
-                {chat.appProfile
+                {chat.appProfile && !chat.profileOnly
                   ? "Message copied. Paste it in the chat. "
-                  : "Message copied. Press Message on the profile and paste it. "}
+                  : "Message copied. Tap Message on the profile and paste it. "}
               </span>
             )}
             {copied === "failed" &&
               "Your browser didn't let us copy it. Copy the message above first. "}
-            {chat.appProfile ? (
+            {chat.profileOnly ? (
+              <>
+                {copied ? "Nothing opened? Close" : "If nothing opens, close"}{" "}
+                this window, go to @{CONTACT.instagram} on Instagram and paste
+                the message in the chat.
+              </>
+            ) : chat.appProfile ? (
               <>
                 Chat didn&apos;t open?{" "}
                 <a
