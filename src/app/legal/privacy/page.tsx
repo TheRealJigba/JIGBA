@@ -21,7 +21,8 @@ export default function PrivacyPage() {
       <h2 className={h}>Without an account</h2>
       <p className={p}>
         You can listen, use the Studio and save beats without signing up. Studio
-        projects, lyrics, takes, saved beats and your sync setting are stored
+        projects, lyrics, takes, saved beats, the beats you pick for a bundle and
+        your sync setting are stored
         only in your browser on your device. They are not sent to us. Clearing
         your browser&apos;s site data deletes them.
       </p>
@@ -31,7 +32,9 @@ export default function PrivacyPage() {
         We store the artist name, contact and message you write, and which beats
         you asked about, so JIGBA can answer you. JIGBA gets an email notice
         with the same details. Only JIGBA can see inquiries; they are never
-        shown on the site.
+        shown on the site. The special bundle page works the same way if you
+        leave your Instagram there; if you don&apos;t, nothing is sent to us.
+        The chat itself happens on Instagram, under its own rules.
       </p>
 
       <h2 className={h}>With an account (optional)</h2>

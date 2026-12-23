@@ -108,6 +108,7 @@
 - `public/producer-snow.webp` es el retrato que mandó JIGBA, con el fondo blanco recortado.
 - La franja negra que se desliza en la portada saca el texto de `TICKER` en `src/lib/site.ts`. Lo escribió JIGBA (23/12).
 - El precio se ve solo en la página de cada beat, junto al botón de compra (JIGBA, 23/12): ni en las tarjetas, ni en el reproductor, ni en la portada.
+- Special bundle (JIGBA, 23/12): con más de un beat elegido, `/bundle` manda al artista a hablar por Instagram para acordar el precio. La web nunca muestra montos ni descuentos del bundle. Los links de Instagram no llevan texto, así que el mensaje se copia para pegarlo en el chat. Si el artista deja su Instagram, la selección también queda en Admin → Inquiries, sin cambios en la base.
 - "One artist per beat" se cambió por "Every beat sold once": a JIGBA le pareció que se podía entender como que cada artista puede elegir un solo beat.
 - Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
 - El sitio sigue con `noindex` hasta el lanzamiento.

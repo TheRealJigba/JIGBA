@@ -10,9 +10,9 @@ export const CONTACT: { instagram?: string; email?: string } = {
 
 /** Text of the moving strip on the home page, in the producer's words. No prices here. */
 export const TICKER = [
-  "Exclusive beats",
-  "Drumless",
-  "Grimmy soulful", // spelled with two Ms on purpose (JIGBA)
-  "West Coast luxury",
-  "Special bundle",
+  { text: "Exclusive beats" },
+  { text: "Drumless" },
+  { text: "Grimmy soulful" }, // spelled with two Ms on purpose (JIGBA)
+  { text: "West Coast luxury" },
+  { text: "Special bundle", href: "/bundle" },
 ];

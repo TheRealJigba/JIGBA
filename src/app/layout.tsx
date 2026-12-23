@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Anton, Inter_Tight } from "next/font/google";
 import { PlayerProvider } from "@/components/player/PlayerProvider";
 import { PlayerBar } from "@/components/player/PlayerBar";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AccountProvider } from "@/components/account/AccountProvider";
+import { PicksProvider } from "@/components/bundle/PicksProvider";
+import { PicksBar } from "@/components/bundle/PicksBar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -26,10 +29,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col pb-24">
         <PlayerProvider>
           <AccountProvider>
-            <SiteHeader />
-            <main className="flex-1">{children}</main>
-            <SiteFooter />
-            <PlayerBar />
+            <PicksProvider>
+              <SiteHeader />
+              <main className="flex-1">{children}</main>
+              <SiteFooter />
+              <div className="fixed inset-x-0 bottom-0 z-40">
+                <Suspense>
+                  <PicksBar />
+                </Suspense>
+                <PlayerBar />
+              </div>
+            </PicksProvider>
           </AccountProvider>
         </PlayerProvider>
       </body>

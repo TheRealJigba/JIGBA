@@ -6,6 +6,7 @@ import { formatPrice, formatTime } from "@/lib/format";
 import { coverTheme, coverUrl } from "@/lib/covers";
 import { BeatDetailPlayer } from "./BeatDetailPlayer";
 import { LockItIn } from "./LockItIn";
+import { PickButton } from "@/components/bundle/PickButton";
 import { BeatShelf } from "@/components/BeatCard";
 import { CoverImage } from "@/components/CoverImage";
 import { OpenInStudio } from "@/components/studio/OpenInStudio";
@@ -107,6 +108,10 @@ export default async function BeatPage({ params }: PageProps<"/beats/[slug]">) {
             <OpenInStudio
               beat={beat}
               className="rounded border border-[var(--muted)] px-6 py-[15px] text-lg font-medium hover:border-[var(--text)] disabled:opacity-60"
+            />
+            <PickButton
+              beat={beat}
+              className="rounded border border-[var(--muted)] px-6 py-[15px] text-lg font-medium hover:border-[var(--text)]"
             />
             <FavoriteButton beatId={beat.id} title={beat.title} size={26} />
           </div>

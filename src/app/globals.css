@@ -77,6 +77,15 @@ body:has(.home-hero:not([style*="display: none"])) .site-logo {
   }
 }
 
+/* Room for the bundle bar and the player together at the end of the page. */
+body:has(.picks-bar) {
+  padding-bottom: 11rem;
+}
+/* The bundle bar clears the phone's home indicator when the player isn't under it. */
+.picks-bar:last-child {
+  padding-bottom: calc(0.625rem + env(safe-area-inset-bottom));
+}
+
 .shelf {
   scrollbar-width: none;
 }
