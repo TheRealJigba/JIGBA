@@ -33,16 +33,15 @@ export function InAppNotice({
   const app = useInAppBrowser();
   const [copied, setCopied] = useState(false);
   if (!app) return null;
-  const browser = /android/i.test(navigator.userAgent) ? "Chrome" : "Safari";
   const url = `${SITE_URL}${path}`;
   return (
     <aside className="my-6 max-w-xl rounded border border-[var(--text)] p-4">
       <p className="font-semibold">
-        Open this page in {browser}. You&apos;re in {app}&apos;s browser.
+        Open this page in Safari or Chrome. You&apos;re in {app}&apos;s browser.
       </p>
       <p className="mt-1 text-[var(--muted)]">
-        {REASON[reason]} Copy the link and paste it in {browser}
-        {menu && ", or use the menu at the top of this window"}.
+        {REASON[reason]} Copy the link and paste it in Safari or
+        Chrome{menu && ", or use the menu at the top of this window"}.
       </p>
       <button
         type="button"
