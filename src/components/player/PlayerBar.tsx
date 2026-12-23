@@ -51,7 +51,7 @@ export function PlayerBar() {
   return (
     <section
       aria-label="Player"
-      className="fixed inset-x-0 bottom-0 z-40 bg-[var(--bg)] pb-[env(safe-area-inset-bottom)] text-[var(--text)]"
+      className="bg-[var(--bg)] pb-[env(safe-area-inset-bottom)] text-[var(--text)]"
       style={coverTheme(beat)}
     >
       <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 pt-2.5 pb-1.5 md:grid-cols-[48px_minmax(0,220px)_auto_minmax(0,1fr)_auto] md:gap-x-5 md:px-5 md:py-3">

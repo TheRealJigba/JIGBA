@@ -14,7 +14,7 @@ export function CollectionPicks({ beats, collectionId }: { beats: Beat[]; collec
       <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 xl:grid-cols-3">
         {beats.map((b) => (
           <div key={b.slug} className="flex flex-col gap-2">
-            <BeatCard beat={b} queue={beats} />
+            <BeatCard beat={b} queue={beats} pickable={false} />
             {b.status === "available" && b.id && (
               <label className="flex cursor-pointer items-center gap-2 py-1">
                 <input

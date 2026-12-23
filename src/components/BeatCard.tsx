@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Beat } from "@/lib/types";
 import { PlayButton } from "./player/PlayButton";
 import { CoverImage } from "./CoverImage";
+import { PickButton } from "./bundle/PickButton";
 import { FavoriteButton } from "./account/FavoriteButton";
 
 export const GRID_SIZES = "(min-width: 1024px) 24vw, (min-width: 640px) 32vw, 46vw";
@@ -12,11 +13,14 @@ export function BeatCard({
   beat,
   queue,
   sizes = GRID_SIZES,
+  pickable = true,
 }: {
   beat: Beat;
   /** The list this card belongs to; the player moves along it. */
   queue?: Beat[];
   sizes?: string;
+  /** Whether the card offers to add the beat to a special bundle. */
+  pickable?: boolean;
 }) {
   const details = [beat.bpm && `${beat.bpm} BPM`, beat.musicalKey]
     .filter(Boolean)
@@ -36,6 +40,11 @@ export function BeatCard({
         <div className="absolute bottom-2.5 left-2.5">
           <PlayButton beat={beat} queue={queue} />
         </div>
+        {pickable && (
+          <div className="absolute bottom-2.5 right-2.5">
+            <PickButton beat={beat} />
+          </div>
+        )}
         {beat.status === "sold" && (
           <span className="absolute left-2.5 top-2.5 rounded bg-[var(--text)] px-2.5 py-1 text-sm font-medium text-[var(--bg)]">
             Sold
