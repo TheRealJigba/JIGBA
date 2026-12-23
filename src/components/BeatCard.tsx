@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import type { Beat } from "@/lib/types";
-import { PlayButton } from "./player/PlayButton";
-import { CoverImage } from "./CoverImage";
+import { PlayCover } from "./player/PlayButton";
 import { PickButton } from "./bundle/PickButton";
 import { FavoriteButton } from "./account/FavoriteButton";
 
@@ -25,31 +24,21 @@ export function BeatCard({
   const details = [beat.bpm && `${beat.bpm} BPM`, beat.musicalKey]
     .filter(Boolean)
     .join(" · ");
-  // Says what the cover leads to; nothing on it does.
+  // The cover only plays the beat; this and the title lead to its page.
   const action =
     pickable && beat.status === "available" ? "Get this beat" : "View beat";
 
   return (
     <article className="min-w-0">
       <div className="relative">
-        <Link
-          href={`/beats/${beat.slug}`}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="block"
-        >
-          <CoverImage beat={beat} sizes={sizes} />
-        </Link>
-        <div className="absolute bottom-2.5 left-2.5">
-          <PlayButton beat={beat} queue={queue} />
-        </div>
+        <PlayCover beat={beat} queue={queue} sizes={sizes} />
         {pickable && (
           <div className="absolute bottom-2.5 right-2.5">
             <PickButton beat={beat} />
           </div>
         )}
         {beat.status === "sold" && (
-          <span className="absolute left-2.5 top-2.5 rounded bg-[var(--text)] px-2.5 py-1 text-sm font-medium text-[var(--bg)]">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded bg-[var(--text)] px-2.5 py-1 text-sm font-medium text-[var(--bg)]">
             Sold
           </span>
         )}

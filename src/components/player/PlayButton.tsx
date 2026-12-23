@@ -1,6 +1,7 @@
 "use client";
 
 import type { Beat } from "@/lib/types";
+import { CoverImage } from "@/components/CoverImage";
 import { usePlayer } from "./PlayerProvider";
 
 export function PlayIcon({ playing }: { playing: boolean }) {
@@ -42,6 +43,34 @@ export function PlayButton({
       style={{ width: size, height: size }}
     >
       <PlayIcon playing={playing} />
+    </button>
+  );
+}
+
+/** A cover that plays or pauses its beat wherever it is pressed. */
+export function PlayCover({
+  beat,
+  queue,
+  sizes,
+}: {
+  beat: Beat;
+  queue?: Beat[];
+  /** Rendered width, as in the `sizes` attribute of an image. */
+  sizes: string;
+}) {
+  const player = usePlayer();
+  const playing = player.current?.slug === beat.slug && player.isPlaying;
+  return (
+    <button
+      type="button"
+      onClick={() => player.toggle(beat, queue)}
+      aria-label={`${playing ? "Pause" : "Play"} ${beat.title}`}
+      className="group relative block w-full rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--text)]"
+    >
+      <CoverImage beat={beat} sizes={sizes} />
+      <span className="absolute bottom-2.5 left-2.5 grid h-11 w-11 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)] transition-transform duration-150 group-hover:scale-105">
+        <PlayIcon playing={playing} />
+      </span>
     </button>
   );
 }
