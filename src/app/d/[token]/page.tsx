@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { publicClient } from "@/lib/supabase/public";
+import { Agreement, fillAgreement } from "@/components/legal/Agreement";
 import { PrintButton } from "./PrintButton";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ interface Row {
   payment_method: string | null;
   paid_at: string;
   delivery_expires_at: string | null;
-  files: { label: string; url: string; size: number | null }[];
+  files: { kind?: string; label: string; url: string; size: number | null }[];
 }
 
 async function Delivery({
@@ -35,11 +36,30 @@ async function Delivery({
 }) {
   const { token } = await params;
   if (!/^[0-9a-f]{32}$/.test(token)) notFound();
-  const { data, error } = await publicClient().rpc("get_delivery", {
-    p_token: token,
-  });
+  const client = publicClient();
+  const [{ data, error }, { data: docs }] = await Promise.all([
+    client.rpc("get_delivery", { p_token: token }),
+    client.rpc("get_delivery_agreement", { p_token: token }),
+  ]);
   const o = (data as Row[] | null)?.[0];
   if (error || !o) notFound();
+  const doc = (key: string) => {
+    const body = (docs as { key: string; body: string }[] | null)?.find(
+      (d) => d.key === key,
+    )?.body;
+    return body
+      ? fillAgreement(body, {
+          beat: o.beat_title,
+          artist: o.buyer_name,
+          method: o.payment_method ? METHOD_LABEL[o.payment_method] : null,
+        })
+      : null;
+  };
+  const en = doc("exclusive_en");
+  const es = doc("exclusive_es");
+  const hasStems = o.files.some(
+    (f) => f.kind === "stems_zip" || /stem/i.test(f.label),
+  );
   const date = (d: string) =>
     new Date(d).toLocaleDateString("en-US", {
       year: "numeric",
@@ -98,6 +118,12 @@ async function Delivery({
             </p>
           </>
         )}
+        {!expired && !hasStems && (
+          <p className="mt-3 rounded-lg border border-[var(--line)] p-4 text-sm">
+            Your stems are sent within 24 hours after your payment is received.
+            They will appear on this page, so keep the link.
+          </p>
+        )}
       </section>
 
       <section className="max-w-lg rounded-lg border border-[var(--line)] p-5">
@@ -122,10 +148,30 @@ async function Delivery({
           <dd>JIGBA</dd>
         </dl>
         <p className="mt-4 text-xs text-[var(--muted)]">
-          The terms of the exclusive are in the agreement JIGBA sends you. This
-          receipt confirms payment only.
+          This receipt confirms payment only. The terms of the exclusive are in
+          the agreement below, which you and JIGBA both sign.
         </p>
       </section>
+
+      {en && (
+        <section className="flex flex-col gap-4 rounded-lg border border-[var(--line)] p-5 print:break-before-page print:border-0 print:p-0">
+          <div className="flex items-baseline justify-between gap-4 print:hidden">
+            <h2 className="font-display text-3xl">Agreement</h2>
+            <PrintButton />
+          </div>
+          <Agreement body={en} />
+          {es && (
+            <details className="mt-4 border-t border-[var(--line)] pt-4 print:hidden">
+              <summary className="cursor-pointer text-sm underline">
+                Leer en español (traducción de referencia)
+              </summary>
+              <div className="mt-4">
+                <Agreement body={es} />
+              </div>
+            </details>
+          )}
+        </section>
+      )}
     </div>
   );
 }

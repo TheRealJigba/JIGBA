@@ -91,3 +91,10 @@
 - Untagged 128 kbps previews and peaks ship in `public/audio` like batch 1. Masters stay out of git.
 - `beats.source_filename` (internal, not granted to anon) keeps the original file name; Admin → Beats → Upload masters matches WAVs to beats by the timestamp in the name.
 - Rights declaration for this batch is pending (`rights_notes`).
+
+## Delivery agreement, stems notice, cancelling a sale (2026-12-23)
+
+- The approved Exclusive Beat Agreement (English, plus Spanish reference translation) is stored in `public.legal_documents` (admin-only) and shown on `/d/<token>` only for paid orders, through `get_delivery_agreement`. Its text holds the producer's legal details, so it is never committed to this public repo.
+- Beat title, stage name and payment method are filled in; the other fields show as blanks to complete when signing.
+- With no stems on file, the delivery page says stems are sent within 24 hours of payment. Adding a private file to a sold beat refreshes the buyer's links automatically. The agreement still allows up to 7 days.
+- Sales → "Cancel sale (test or refund)" cancels a paid order, puts the beat back on sale and moves the private files so links already handed out stop working.

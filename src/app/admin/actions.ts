@@ -314,6 +314,29 @@ export async function registerAssets(
       .eq("id", beatId);
     if (error) return { ok: false, message: error.message };
   }
+  if (assets.some((a) => a.bucket === "private-masters")) {
+    // A file added after the sale (e.g. stems) shows up on the buyer's delivery page.
+    const { data: paid } = await supabase
+      .from("orders")
+      .select("id")
+      .eq("beat_id", beatId)
+      .eq("status", "paid");
+    if (paid?.length) {
+      const files = await deliveryFiles(supabase, beatId);
+      await supabase
+        .from("orders")
+        .update({
+          delivery_files: files,
+          delivery_expires_at: new Date(
+            Date.now() + DELIVERY_DAYS * 86400_000,
+          ).toISOString(),
+        })
+        .in(
+          "id",
+          paid.map((o) => o.id),
+        );
+    }
+  }
   updateTag(BEATS_TAG);
   return { ok: true, message: "Saved." };
 }
@@ -523,10 +546,50 @@ export async function renewDelivery(form: FormData) {
 
 export async function cancelOrder(form: FormData) {
   const supabase = await requireAdmin();
+  const id = String(form.get("id"));
+  const { data: order } = await supabase
+    .from("orders")
+    .select("id, status, beat_id, inquiry_id")
+    .eq("id", id)
+    .single();
+  if (!order || order.status === "cancelled") redirect("/admin/orders");
+  if (order.status === "paid") {
+    // Download links already handed out can't be revoked, so move the private files:
+    // links signed for the old paths stop working.
+    const { data: assets } = await supabase
+      .from("beat_assets")
+      .select("id, path")
+      .eq("beat_id", order.beat_id)
+      .eq("bucket", "private-masters");
+    for (const a of assets ?? []) {
+      const name = a.path.split("/").pop()!.replace(/^[^-]+-/, "");
+      const to = `${order.beat_id}/${crypto.randomUUID().slice(0, 13)}-${name}`;
+      const { error } = await supabase.storage
+        .from("private-masters")
+        .move(a.path, to);
+      if (!error)
+        await supabase.from("beat_assets").update({ path: to }).eq("id", a.id);
+    }
+    await supabase
+      .from("beats")
+      .update({ status: "available", sold_at: null })
+      .eq("id", order.beat_id)
+      .eq("status", "sold");
+    if (order.inquiry_id)
+      await supabase
+        .from("inquiries")
+        .update({ status: "quoted" })
+        .eq("id", order.inquiry_id);
+  }
   await supabase
     .from("orders")
-    .update({ status: "cancelled" })
-    .eq("id", String(form.get("id")))
-    .eq("status", "pending");
+    .update({
+      status: "cancelled",
+      delivery_files: [],
+      delivery_expires_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  updateTag(BEATS_TAG);
+  refresh();
   redirect("/admin/orders");
 }

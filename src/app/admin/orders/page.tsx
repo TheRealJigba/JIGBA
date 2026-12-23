@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { cancelOrder, renewDelivery } from "../actions";
+import { CancelSale } from "./CancelSale";
 import { CopyLink } from "../collections/CopyLink";
 import { NewOrder } from "./NewOrder";
 import { MarkPaid } from "./MarkPaid";
@@ -190,6 +191,7 @@ async function Orders({
                               Renew links (30 days)
                             </button>
                           </form>
+                          <CancelSale id={o.id} />
                         </div>
                       )}
                     </li>
