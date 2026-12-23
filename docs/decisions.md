@@ -106,5 +106,6 @@
 - Los 25 beats tienen portada abstracta y vintage, mezclando cuatro técnicas que aprobó JIGBA (23/12): líneas ópticas, papel rasgado, fotocopia gastada y grabado. Cualquiera se puede reemplazar desde el admin.
 - Portada elegida por JIGBA (23/12), como su afiche: logo plano, foto entera y nada encimado. La versión anterior, con el logo gastado detrás de la cabeza, no le gustó. El logo es "The Real Jigba", que JIGBA mandó y prefirió a BYJIGBA; `src/components/Logo.tsx` lo redibuja en vectores, con la alineación y el espaciado corregidos (versión 1, elegida por JIGBA).
 - `public/producer-snow.webp` es el retrato que mandó JIGBA, con el fondo blanco recortado.
+- La franja negra que se desliza en la portada saca el texto de `TICKER` en `src/lib/site.ts`. El precio se agrega solo mientras todos los beats disponibles cuesten lo mismo.
 - Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
 - El sitio sigue con `noindex` hasta el lanzamiento.

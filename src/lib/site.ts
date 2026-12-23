@@ -7,3 +7,13 @@ export const CONTACT: { instagram?: string; email?: string } = {
   instagram: "therealjigba",
   email: "jigba.contact@gmail.com",
 };
+
+/**
+ * Text of the moving strip on the home page. Only say what is true for every beat. The price is
+ * added on its own, from the catalog, while all available beats cost the same.
+ */
+export const TICKER = [
+  "Exclusive beats",
+  "One artist per beat",
+  "WAV master and stems",
+];

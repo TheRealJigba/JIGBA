@@ -61,6 +61,19 @@ body:has(.home-hero) .site-logo {
   visibility: hidden;
 }
 
+/* The moving strip under the menu. It holds still under the pointer, and for reduced motion. */
+.ticker-track {
+  animation: ticker 60s linear infinite;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .shelf {
   scrollbar-width: none;
 }
@@ -71,5 +84,8 @@ body:has(.home-hero) .site-logo {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+  .ticker-track {
+    animation: none;
   }
 }
