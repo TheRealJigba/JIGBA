@@ -7,9 +7,7 @@ const link = "underline-offset-4 hover:underline";
 export function SiteFooter() {
   return (
     <footer className="mt-20 flex flex-wrap items-end justify-between gap-x-7 gap-y-8 px-5 pb-4 pt-12">
-      <div className="text-[var(--accent)]">
-        <Logo className="h-[clamp(6rem,15vw,15rem)]" />
-      </div>
+      <Logo className="h-[clamp(9rem,18vw,18rem)] w-auto" />
       <nav aria-label="Footer" className="flex flex-wrap gap-6 text-base">
         {CONTACT.instagram && (
           <a

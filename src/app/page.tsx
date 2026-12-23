@@ -1,12 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBeats } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
 import { BeatShelf } from "@/components/BeatCard";
-import { CoverImage } from "@/components/CoverImage";
-import { PlayButton } from "@/components/player/PlayButton";
+import { Logo } from "@/components/Logo";
 
-const FEATURED = "hypnotic-luxury";
 const SHELF = 8;
 const more = "text-base font-medium underline underline-offset-4";
 
@@ -17,80 +14,52 @@ export default async function Home() {
     .reverse();
   const westCoast = latest.filter((b) => b.line === "luxury-west-coast");
   const soulful = latest.filter((b) => b.line === "soulful-drumless");
-  const featured = latest.find((b) => b.slug === FEATURED) ?? latest[0];
-  // Starts the queue on the featured beat, so "next" always has somewhere to go.
-  const fromFeatured = [featured, ...latest.filter((b) => b !== featured)];
 
   return (
     <>
-      <section className="overflow-hidden">
-        {/* The producer's own lettering, with the portrait in front. Everything here is sized in
-            em (1em = the width of the lettering), so the two scale together. */}
-        <div className="relative isolate pt-2 text-[92vw] leading-none sm:text-[min(88vw,104svh)]">
-          <Image
-            src="/logo-worn.webp"
-            alt="BYJIGBA"
-            width={1812}
-            height={872}
-            sizes="(min-width: 640px) 88vw, 92vw"
-            preload
-            className="mx-auto block w-[1em] max-w-none"
-          />
-          <Image
-            src="/jigba.webp"
-            alt="JIGBA, looking at the camera"
-            width={700}
-            height={608}
-            sizes="(min-width: 640px) 45vw, 64vw"
-            preload
-            className="relative mx-auto -mt-[0.2em] block w-[0.62em] max-w-none sm:-mt-[0.24em] sm:-mb-[0.1em] sm:w-[0.5em]"
-          />
+      {/* Laid out like the producer's own poster: flat lettering, the whole portrait with room
+          around it, small wide-set text at the sides. Nothing overlaps the face or the name. */}
+      <section className="home-hero relative overflow-hidden border-b border-[var(--text)] max-lg:border-0 lg:h-[calc(100svh-80px)] lg:min-h-[640px]">
+        <div className="px-5 pt-3 lg:absolute lg:left-0 lg:top-0 lg:pt-6">
+          <Logo className="h-auto w-full lg:w-[min(45vw,max(480px,calc(149svh-620px)))]" />
         </div>
-        <div className="relative flex flex-col gap-9 bg-[var(--text)] px-5 py-8 text-[var(--bg)] lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-          <div className="lg:shrink-0">
-            <p className="label">Producer, engineer, mentor</p>
-            <h1 className="font-display mt-4 text-[17vw] leading-[0.98] sm:text-[clamp(4rem,6.4vw,8rem)]">
-              One artist
-              <br />
-              per beat.
-            </h1>
-          </div>
-          <div className="flex flex-col items-start gap-5 lg:max-w-[26rem]">
-            <p className="text-lg leading-snug">
-              Hip-hop production for independent artists. Listen, find your
-              sound and lock in the beat for your record.
-            </p>
-            <Link
-              href="/beats"
-              className="rounded bg-[var(--accent)] px-7 py-4 text-lg font-semibold text-[var(--accent-ink)] hover:opacity-90"
-            >
-              Browse beats
-            </Link>
-          </div>
-          {featured && (
-            <div className="flex items-center gap-4">
-              <div className="w-24 shrink-0 lg:w-40">
-                <CoverImage
-                  beat={featured}
-                  sizes="(min-width: 1024px) 160px, 96px"
-                />
-              </div>
-              <div className="flex-1">
-                <p className="text-lg font-semibold leading-tight">
-                  {featured.title}
-                </p>
-                <p className="mt-1 font-mono">
-                  {[
-                    featured.bpm && `${featured.bpm} BPM`,
-                    formatPrice(featured),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
-              <PlayButton beat={featured} queue={fromFeatured} size={60} />
-            </div>
-          )}
+        <div className="label flex justify-between px-5 pt-5 leading-[1.35] lg:absolute lg:left-[53vw] lg:right-0 lg:top-0 lg:pl-0 lg:pt-6">
+          <p>
+            Producer
+            <br />
+            Engineer
+            <br />
+            Mentor
+          </p>
+          <p className="text-right">
+            Exclusive
+            <br />
+            Hip-hop
+            <br />
+            Music
+          </p>
+        </div>
+        <Image
+          src="/producer.webp"
+          alt="JIGBA, leaning forward and looking at the camera"
+          width={848}
+          height={735}
+          sizes="(min-width: 1024px) 55vw, (min-width: 700px) 620px, 88vw"
+          preload
+          className="mx-auto -mt-2 block w-[88vw] max-w-[620px] lg:absolute lg:bottom-0 lg:right-[1vw] lg:m-0 lg:h-[83%] lg:max-h-[800px] lg:w-[55vw] lg:max-w-none lg:object-contain lg:object-right-bottom"
+        />
+        <div className="flex flex-col items-start gap-5 px-5 pt-6 lg:absolute lg:bottom-10 lg:left-0 lg:pt-0">
+          <h1 className="font-display text-[17vw] sm:text-8xl lg:text-[62px]">
+            One artist
+            <br />
+            per beat.
+          </h1>
+          <Link
+            href="/beats"
+            className="rounded bg-[var(--accent)] px-7 py-4 text-lg font-semibold text-[var(--accent-ink)] hover:opacity-90"
+          >
+            Browse beats
+          </Link>
         </div>
       </section>
 

@@ -56,6 +56,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The home page opens with the full-size lettering, so the small one steps aside. */
+body:has(.home-hero) .site-logo {
+  visibility: hidden;
+}
+
 .shelf {
   scrollbar-width: none;
 }
