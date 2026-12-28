@@ -5,7 +5,7 @@ import type { Beat, BeatLine, BeatStatus } from "./types";
 
 export const BEATS_TAG = "beats";
 
-interface BeatRow {
+export interface BeatRow {
   id: string;
   slug: string;
   title: string;
@@ -22,7 +22,7 @@ interface BeatRow {
   beat_assets?: { kind: string; bucket: string; path: string }[];
 }
 
-const PUBLIC_COLUMNS =
+export const PUBLIC_COLUMNS =
   "id, slug, title, line, description, bpm, musical_key, metadata_estimated, tags, status, price_display, price_usd, duration_sec, beat_assets(kind, bucket, path)";
 
 function publicUrl(path: string) {

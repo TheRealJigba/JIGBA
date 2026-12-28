@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { PUBLIC_COLUMNS, rowToBeat, type BeatRow } from "@/lib/catalog";
 import { deleteCollection } from "../actions";
 import { NewCollection } from "./NewCollection";
 import { CopyLink } from "./CopyLink";
@@ -12,7 +13,7 @@ export default function AdminCollections() {
           const [{ data: beats }, { data: collections }] = await Promise.all([
             supabase
               .from("beats")
-              .select("id, title, status")
+              .select(PUBLIC_COLUMNS)
               .in("status", ["available"])
               .order("position"),
             supabase
@@ -27,10 +28,11 @@ export default function AdminCollections() {
               <div>
                 <h1 className="font-display text-4xl">New private selection</h1>
                 <p className="mt-2 text-sm text-[var(--muted)]">
-                  Pick 5–8 beats for one artist and send the link by DM.
+                  Pick 5–8 beats for one artist and send the link by DM. Press a
+                  cover to listen, and the name to add the beat.
                 </p>
                 <NewCollection
-                  beats={(beats ?? []) as { id: string; title: string }[]}
+                  beats={((beats ?? []) as BeatRow[]).map(rowToBeat)}
                 />
               </div>
               <div>
