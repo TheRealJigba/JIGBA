@@ -34,6 +34,10 @@ const COVERS: Record<string, CoverColors> = {
   "brick-and-organ": { bg: "#3a1a15", accent: "#f3c560" },
   "last-train-home": { bg: "#1f2631", accent: "#f0986a" },
   "cold-cathedral": { bg: "#22313a", accent: "#efc27f" },
+  "paper-lanterns": { bg: "#0d2c37", accent: "#f5a05a" },
+  "harbor-fog": { bg: "#12292c", accent: "#ff8f78" },
+  "domino-spiral": { bg: "#261a2b", accent: "#f0b23e" },
+  "garden-radio": { bg: "#14382f", accent: "#f0c451" },
 };
 
 const DEFAULT_COLORS: Record<BeatLine, CoverColors> = {

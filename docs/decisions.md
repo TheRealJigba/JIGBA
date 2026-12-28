@@ -114,3 +114,10 @@
 - Contacto público: Instagram @therealjigba y jigba.contact@gmail.com.
 - El sitio sigue con `noindex` hasta el lanzamiento.
 - Reproductor con acción (JIGBA, 23/12): el "+" del reproductor suma al bundle el beat que suena, con un toque y sin entrar a su página. Con un solo beat elegido, "Get this beat" abre directo el formulario de compra de ese beat; con más de uno, "Special bundle". Tocar una portada solo reproduce o pausa el beat; a su página se llega por el nombre o por "Get this beat". Los precios siguen solo en la página del beat.
+
+## Beats batch 3 (2026-12-28)
+
+- 4 WAVs received without names; none matches a beat already published. Titles proposed by us, JIGBA can change them. USD 125, like the rest.
+- BPM, key and line are auto-detected (`metadata_estimated = true`). Domino Spiral has no key (two methods disagreed) and its line is the least certain.
+- Untagged 128 kbps previews and peaks ship in `public/audio`, covers in `public/beat-covers`. Masters stay out of git and are uploaded from Admin → Beats → Upload masters.
+- Rights declaration for this batch is pending (`rights_notes`).
