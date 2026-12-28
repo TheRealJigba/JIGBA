@@ -61,6 +61,21 @@ function PlayerPick({ beat }: { beat: Beat }) {
   );
 }
 
+/** The beat's name, leading to its page. Not in the admin, where leaving would lose a half-made selection. */
+function PlayerTitle({ beat }: { beat: Beat }) {
+  const pathname = usePathname();
+  if (/^\/admin(\/|$)/.test(pathname))
+    return <span className="block truncate font-semibold">{beat.title}</span>;
+  return (
+    <Link
+      href={`/beats/${beat.slug}`}
+      className="block truncate font-semibold hover:underline"
+    >
+      {beat.title}
+    </Link>
+  );
+}
+
 /** Persistent bottom player, in the colors of the beat's cover. Lives in the root layout, so it survives navigation. */
 export function PlayerBar() {
   const p = usePlayer();
@@ -86,12 +101,9 @@ export function PlayerBar() {
           <CoverImage beat={beat} sizes="48px" />
         </button>
         <div className="min-w-0">
-          <Link
-            href={`/beats/${beat.slug}`}
-            className="block truncate font-semibold hover:underline"
-          >
-            {beat.title}
-          </Link>
+          <Suspense>
+            <PlayerTitle beat={beat} />
+          </Suspense>
           <p className="truncate font-mono text-sm text-[var(--muted)]">
             {beat.bpm && `${beat.bpm} BPM`}
           </p>

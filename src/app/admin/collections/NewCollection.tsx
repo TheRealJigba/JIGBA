@@ -1,14 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
+import { PlayCover } from "@/components/player/PlayButton";
+import type { Beat } from "@/lib/types";
 import { createCollection, type ActionState } from "../actions";
 import { CopyLink } from "./CopyLink";
 
-export function NewCollection({
-  beats,
-}: {
-  beats: { id: string; title: string }[];
-}) {
+export function NewCollection({ beats }: { beats: Beat[] }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(
     createCollection,
     { ok: false },
@@ -31,18 +29,35 @@ export function NewCollection({
         Internal note (who it&apos;s for, never shown)
         <input name="internal_note" maxLength={300} className={f} />
       </label>
-      <fieldset className="grid grid-cols-2 gap-2 rounded border border-[var(--line)] p-3">
+      <fieldset className="grid gap-2 rounded border border-[var(--line)] p-3 sm:grid-cols-2">
         <legend className="px-1 text-xs text-[var(--muted)]">Beats</legend>
         {beats.map((b) => (
-          <label key={b.id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="beat_id"
-              value={b.id}
-              className="accent-[var(--accent)]"
-            />{" "}
-            {b.title}
-          </label>
+          <div
+            key={b.id}
+            className="flex min-w-0 items-center gap-3 rounded border border-transparent p-1 has-[:checked]:border-[var(--accent)]"
+          >
+            <div className="w-14 shrink-0">
+              <PlayCover beat={b} queue={beats} sizes="56px" compact />
+            </div>
+            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch pr-2 text-sm">
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium leading-tight">
+                  {b.title}
+                </span>
+                <span className="mt-0.5 block font-mono text-xs text-[var(--muted)]">
+                  {[b.bpm && `${b.bpm} BPM`, b.musicalKey]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                name="beat_id"
+                value={b.id}
+                className="h-5 w-5 shrink-0 accent-[var(--accent)]"
+              />
+            </label>
+          </div>
         ))}
       </fieldset>
       <button
