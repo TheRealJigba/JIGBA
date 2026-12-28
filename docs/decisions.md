@@ -120,4 +120,5 @@
 - 4 WAVs received without names; none matches a beat already published. Titles proposed by us, JIGBA can change them. USD 125, like the rest.
 - BPM, key and line are auto-detected (`metadata_estimated = true`). Domino Spiral has no key (two methods disagreed) and its line is the least certain.
 - Untagged 128 kbps previews and peaks ship in `public/audio`, covers in `public/beat-covers`. Masters stay out of git and are uploaded from Admin → Beats → Upload masters.
-- Rights declaration for this batch is pending (`rights_notes`).
+- Rights: JIGBA confirmed (2026-12-28) they were made like the earlier batches; recorded in `rights_notes`.
+- Red Wine, 5AM in Vicecity and Gimme a Moment, uploaded by JIGBA from the admin, got covers in the same style.
