@@ -41,6 +41,11 @@ const COVERS: Record<string, CoverColors> = {
   "harbor-fog": { bg: "#12292c", accent: "#ff8f78" },
   "domino-spiral": { bg: "#261a2b", accent: "#f0b23e" },
   "garden-radio": { bg: "#14382f", accent: "#f0c451" },
+  "night-moth": { bg: "#211a42", accent: "#efb155" },
+  "blue-heron": { bg: "#12303a", accent: "#e8a04a" },
+  "last-match": { bg: "#13272f", accent: "#ff8a4c" },
+  "dial-tone": { bg: "#4a1414", accent: "#f0b048" },
+  "koi-pond": { bg: "#0d3236", accent: "#ff8f5a" },
 };
 
 const DEFAULT_COLORS: Record<BeatLine, CoverColors> = {

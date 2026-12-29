@@ -122,3 +122,10 @@
 - Untagged 128 kbps previews and peaks ship in `public/audio`, covers in `public/beat-covers`. Masters stay out of git and are uploaded from Admin → Beats → Upload masters.
 - Rights: JIGBA confirmed (2026-12-28) they were made like the earlier batches; recorded in `rights_notes`.
 - Red Wine, 5AM in Vicecity and Gimme a Moment, uploaded by JIGBA from the admin, got covers in the same style.
+
+## Beats batch 4 (2026-12-29)
+
+- 5 WAVs received without names: Night Moth, Blue Heron, Last Match, Dial Tone and Koi Pond. None matches a beat already published. Titles proposed by us, JIGBA can change them. USD 125, like the rest.
+- BPM, key and line are auto-detected (`metadata_estimated = true`). Night Moth, Dial Tone and Koi Pond have no key (two methods disagreed).
+- Previews, peaks, covers and masters work like batch 3.
+- Rights: JIGBA confirmed (2026-12-29) they were made like the earlier batches; recorded in `rights_notes`.
