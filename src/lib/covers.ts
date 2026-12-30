@@ -46,6 +46,12 @@ const COVERS: Record<string, CoverColors> = {
   "last-match": { bg: "#13272f", accent: "#ff8a4c" },
   "dial-tone": { bg: "#4a1414", accent: "#f0b048" },
   "koi-pond": { bg: "#0d3236", accent: "#ff8f5a" },
+  "rain-parade": { bg: "#132c33", accent: "#ff8468" },
+  "desert-postcard": { bg: "#3d1522", accent: "#f0a552" },
+  "slow-balloon": { bg: "#1c2247", accent: "#f0b04a" },
+  "copper-snake": { bg: "#11302b", accent: "#f0925a" },
+  "teacup-storm": { bg: "#25284c", accent: "#f6c33c" },
+  "skeleton-key": { bg: "#430f26", accent: "#f0b34a" },
 };
 
 const DEFAULT_COLORS: Record<BeatLine, CoverColors> = {

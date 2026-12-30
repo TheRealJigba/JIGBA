@@ -129,3 +129,10 @@
 - BPM, key and line are auto-detected (`metadata_estimated = true`). Night Moth, Dial Tone and Koi Pond have no key (two methods disagreed).
 - Previews, peaks, covers and masters work like batch 3.
 - Rights: JIGBA confirmed (2026-12-29) they were made like the earlier batches; recorded in `rights_notes`.
+
+## Beats batch 5 (2026-12-30)
+
+- 6 WAVs received without names: Rain Parade, Desert Postcard, Slow Balloon, Copper Snake, Teacup Storm and Skeleton Key. None matches a beat already published. Titles proposed by us, JIGBA can change them. USD 125, like the rest.
+- Line given by JIGBA: Soulful / Drumless. BPM and key are auto-detected (`metadata_estimated = true`). Slow Balloon, Teacup Storm and Skeleton Key have no key (two methods disagreed).
+- Previews, peaks, covers and masters work like batch 3.
+- Rights: JIGBA confirmed (2026-12-30) they were made like the earlier batches; recorded in `rights_notes`.
