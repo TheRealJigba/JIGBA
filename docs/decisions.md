@@ -136,3 +136,10 @@
 - Line given by JIGBA: Soulful / Drumless. BPM and key are auto-detected (`metadata_estimated = true`). Slow Balloon, Teacup Storm and Skeleton Key have no key (two methods disagreed).
 - Previews, peaks, covers and masters work like batch 3.
 - Rights: JIGBA confirmed (2026-12-30) they were made like the earlier batches; recorded in `rights_notes`.
+
+## Beats batch 6 (2026-12-31)
+
+- 3 WAVs received without names: Velvet Octopus, Red Bicycle and Tin Robot. None matches a beat already published. Titles proposed by us, JIGBA can change them. USD 125, like the rest.
+- BPM, key and line are auto-detected (`metadata_estimated = true`). Velvet Octopus and Tin Robot have no key (two methods disagreed). Red Bicycle has the most drums of the three, so its line is the least certain.
+- Previews, peaks, covers and masters work like batch 3.
+- Rights declaration for this batch is pending (`rights_notes`).
