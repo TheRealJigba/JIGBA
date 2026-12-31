@@ -52,6 +52,9 @@ const COVERS: Record<string, CoverColors> = {
   "copper-snake": { bg: "#11302b", accent: "#f0925a" },
   "teacup-storm": { bg: "#25284c", accent: "#f6c33c" },
   "skeleton-key": { bg: "#430f26", accent: "#f0b34a" },
+  "velvet-octopus": { bg: "#231540", accent: "#f6a582" },
+  "red-bicycle": { bg: "#123934", accent: "#ff8a6b" },
+  "tin-robot": { bg: "#15323f", accent: "#ff9a84" },
 };
 
 const DEFAULT_COLORS: Record<BeatLine, CoverColors> = {
