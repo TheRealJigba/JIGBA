@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { beatInternals } from "@/lib/admin/beatInternals";
 import { BulkMasters, type MasterTarget } from "./BulkMasters";
 
 /** Upload many master WAVs at once; each file is matched to its beat by the original filename. */
@@ -9,20 +10,26 @@ export default function AdminBulkMasters() {
     <Suspense fallback={<p className="text-[var(--muted)]">Loading…</p>}>
       <AdminShell>
         {async (supabase) => {
-          const { data } = await supabase
-            .from("beats")
-            .select("id, title, status, source_filename, beat_assets(kind)")
-            .not("source_filename", "is", null)
-            .order("position");
-          const targets: MasterTarget[] = (data ?? []).map((b) => ({
-            id: b.id,
-            title: b.title,
-            status: b.status,
-            sourceFilename: b.source_filename as string,
-            hasMaster: (b.beat_assets ?? []).some(
-              (a: { kind: string }) => a.kind === "master_wav",
-            ),
-          }));
+          const [{ data }, internal] = await Promise.all([
+            supabase
+              .from("beats")
+              .select("id, title, status, beat_assets(kind)")
+              .order("position"),
+            beatInternals(supabase),
+          ]);
+          const targets: MasterTarget[] = (data ?? []).flatMap((b) => {
+            const sourceFilename = internal.get(b.id)?.source_filename;
+            if (!sourceFilename) return [];
+            return {
+              id: b.id,
+              title: b.title,
+              status: b.status,
+              sourceFilename,
+              hasMaster: (b.beat_assets ?? []).some(
+                (a: { kind: string }) => a.kind === "master_wav",
+              ),
+            };
+          });
           return (
             <section className="flex flex-col gap-4">
               <Link

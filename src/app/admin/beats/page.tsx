@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { beatInternals } from "@/lib/admin/beatInternals";
 import { BeatEditor } from "./BeatEditor";
 
 export default function AdminBeats() {
@@ -8,10 +9,15 @@ export default function AdminBeats() {
     <Suspense fallback={<p className="text-[var(--muted)]">Loading…</p>}>
       <AdminShell>
         {async (supabase) => {
-          const { data } = await supabase
-            .from("beats")
-            .select("*, beat_assets(id, kind, bucket, path, size_bytes)")
-            .order("position");
+          const [{ data }, internal] = await Promise.all([
+            supabase
+              .from("beats")
+              .select(
+                "id, title, line, description, bpm, musical_key, metadata_estimated, tags, status, price_display, price_usd, position, beat_assets(id, kind, bucket, path, size_bytes)",
+              )
+              .order("position"),
+            beatInternals(supabase),
+          ]);
           return (
             <section>
               <div className="flex items-center justify-between gap-4">
@@ -35,7 +41,10 @@ export default function AdminBeats() {
               </p>
               <div className="mt-6 flex flex-col gap-3">
                 {(data ?? []).map((b) => (
-                  <BeatEditor key={b.id} beat={b} />
+                  <BeatEditor
+                    key={b.id}
+                    beat={{ ...b, rights_notes: internal.get(b.id)?.rights_notes }}
+                  />
                 ))}
               </div>
             </section>
